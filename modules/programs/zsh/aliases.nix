@@ -81,6 +81,7 @@
           lg = "lazygit";
           z = "zellij";
           zd = "zellij --layout dev";
+          gork = "grok";
 
           gs = "git status";
           ga = "git add";
