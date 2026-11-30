@@ -46,6 +46,7 @@
           ngl = "nixos-rebuild list-generations";
           ns = "nix search nixpkgs";
           nb = "nix path-info -rSh /run/current-system | sort -hk2 | tail -30";
+          nbi = "nix build --out-link ${flakeDir}/result ${flakeDir}#iso";
           nrepl = "nix repl ${flakeDir}";
           nt = "nix-tree";
           nw = "nix why-depends";
