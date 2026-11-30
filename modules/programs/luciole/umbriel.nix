@@ -1,16 +1,13 @@
 {
   flake.modules.homeManager.boatette.programs.umbriel.settings.window_rule = [
     {
-      match.app_id = "^dev\\.noctalia\\.luciole$";
+      match.app_id = "^dev\\.noctalia\\.luciole(-chooser)?$";
       opacity = 1.0;
     }
 
     {
-      match = {
-        app_id = "^dev\\.noctalia\\.luciole$";
-        # main windows are always titled Luciole, and pickers take the title the requesting app gives them
-        title = "^(?!Luciole$)";
-      };
+      # browser windows are titled after the open folder, so match the chooser's own app id
+      match.app_id = "^dev\\.noctalia\\.luciole-chooser$";
       default_floating = true;
     }
   ];
