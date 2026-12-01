@@ -1,6 +1,9 @@
 { inputs, ... }:
 {
-  # qutebrowser's search engine, on localhost only
+  # where its clients reach it, from services.searx.settings.server
+  flake.lib.searxngOrigin = { bind_address, port, ... }: "http://${bind_address}:${toString port}";
+
+  # qutebrowser's search engine and the local models', on localhost only
   flake.modules.nixos.aspire =
     { lib, ... }:
     {
@@ -19,6 +22,11 @@
               lib.head (lib.splitString "." inputs.self.constants.locale)
             );
             favicon_resolver = "duckduckgo";
+            # json is what the models' web search reads
+            formats = [
+              "html"
+              "json"
+            ];
           };
 
           ui = {

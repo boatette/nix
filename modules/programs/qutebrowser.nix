@@ -10,9 +10,8 @@
     let
       inherit (inputs.self.constants) homeManagerBranch release;
       inherit (inputs.self.constants.fonts) mono;
-      inherit (osConfig.services.searx.settings) server;
 
-      searxngOrigin = "http://${server.bind_address}:${toString server.port}";
+      searxngOrigin = inputs.self.lib.searxngOrigin osConfig.services.searx.settings.server;
 
       editUrl = "spawn --userscript ${
         lib.getExe (pkgs.local.qute-edit-url.override { searxng = searxngOrigin; })
