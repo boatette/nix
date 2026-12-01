@@ -13,7 +13,7 @@
         ];
 
         settings = {
-          defaultModel = "inkling2-mini";
+          defaultModel = "qwen3.6-35b";
           defaultProvider = "llama.cpp";
           skills = [ ./pi/skills ];
         };
