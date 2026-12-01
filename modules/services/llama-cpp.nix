@@ -32,12 +32,29 @@
           mmproj-url = "https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/resolve/main/mmproj-gemma-4-26B-A4B-it-Q8_0.gguf";
           c = 16384;
         };
-        # 26b looped moe, 5.4b active a token; abliterated, with its mmlu kept
+        # 35b moe with 3b active, 14-17 tok/s; 10 refusals in 100 at 0.0015 kl
+        "qwen3.6-35b" = {
+          hf-repo = "mradermacher/Qwen3.6-35B-A3B-uncensored-heretic-i1-GGUF:IQ3_XXS";
+          # the heretic repo's projectors are empty placeholders; the base model's fits its language weights
+          mmproj-url = "https://huggingface.co/ggml-org/Qwen3.6-35B-A3B-GGUF/resolve/main/mmproj-Qwen3.6-35B-A3B-Q8_0.gguf";
+          # room for search results and the pages read
+          c = 32768;
+
+          # qwen's sampling for thinking; on llama.cpp's own it once thought in circles for 8k tokens
+          min-p = 0;
+          presence-penalty = 1.5;
+          # a think that loops anyway is ended here, about 4 minutes in
+          reasoning-budget = 4096;
+          temp = 1.0;
+          top-k = 20;
+        };
+        # 26b looped moe, 5.4b active a token, stronger on paper but 5-6 tok/s here; abliterated, with its mmlu kept
         "inkling2-mini" = {
           hf-repo = "mradermacher/Inkling-2-Mini-Uncensored-i1-GGUF:IQ3_M";
           mmproj-url = "https://huggingface.co/mradermacher/Inkling-2-Mini-Uncensored-GGUF/resolve/main/Inkling-2-Mini-Uncensored.mmproj-Q8_0.gguf";
-          # room for search results and the pages read
           c = 32768;
+          # FIX: op offload keeps a gpu copy of every looped layer's experts (6 GB, llama.cpp#32910); drop with #33256
+          no-op-offload = true;
         };
       };
 
