@@ -17,7 +17,7 @@
 
       package = pkgs.llama-cpp.override { cudaSupport = true; };
 
-      # heretic builds; --fit places layers and moe experts to suit the 4 GB card
+      # uncensored builds; --fit places layers and moe experts to suit the 4 GB card
       models = {
         "qwen3.5-4b" = {
           hf-repo = "mradermacher/Qwen3.5-4B-heretic-i1-GGUF:Q4_K_M";
@@ -31,6 +31,13 @@
           # heretic only changes the language weights, so the base model's projector fits
           mmproj-url = "https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/resolve/main/mmproj-gemma-4-26B-A4B-it-Q8_0.gguf";
           c = 16384;
+        };
+        # 26b looped moe, 5.4b active a token; abliterated, with its mmlu kept
+        "inkling2-mini" = {
+          hf-repo = "mradermacher/Inkling-2-Mini-Uncensored-i1-GGUF:IQ3_M";
+          mmproj-url = "https://huggingface.co/mradermacher/Inkling-2-Mini-Uncensored-GGUF/resolve/main/Inkling-2-Mini-Uncensored.mmproj-Q8_0.gguf";
+          # room for search results and the pages read
+          c = 32768;
         };
       };
 
@@ -49,6 +56,14 @@
           };
         };
       };
+
+      # web search for llama chat; llama-server runs it and shows its tools in the ui
+      mcp = (pkgs.formats.json { }).generate "llama-cpp-mcp.json" {
+        mcpServers.searxng = {
+          command = lib.getExe pkgs.mcp-searxng;
+          env.SEARXNG_URL = inputs.self.lib.searxngOrigin config.services.searx.settings.server;
+        };
+      };
     in
     {
       services.llama-cpp = {
@@ -56,8 +71,11 @@
         inherit package;
 
         settings = {
+          # tools on a non-loopback host want an api key, but only the tailnet gets through the firewall
+          allow-unauthenticated-tools = true;
           # the firewall only opens it on tailscale0, for the web ui on the phone
           host = "0.0.0.0";
+          mcp-servers-config = mcp;
           # one model at a time on 4 GB of vram
           models-max = 1;
           models-preset = pkgs.writeText "llama-cpp-models.ini" preset;
@@ -73,6 +91,8 @@
         DynamicUser = lib.mkForce false;
         Environment = lib.mkForce [ "LLAMA_CACHE=${cache}" ];
         Group = "users";
+        # mcp-searxng is node, whose jit needs writable code
+        MemoryDenyWriteExecute = lib.mkForce false;
         # past 12G the service is killed instead of freezing the laptop; no swap to hide in
         MemoryMax = "12G";
         MemorySwapMax = 0;
