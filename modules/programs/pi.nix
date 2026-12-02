@@ -16,11 +16,7 @@
       programs.pi-coding-agent = {
         enable = true;
 
-        extraPackages = [
-          (pkgs.local.web-search.override {
-            searxngOrigin = inputs.self.lib.searxngOrigin osConfig.services.searx.settings.server;
-          })
-        ];
+        context = ./pi/context.md;
 
         # pi caches the router's list, so a model added since stays hidden until it is declared here
         models.providers."llama.cpp" = {
@@ -55,7 +51,6 @@
         settings = {
           defaultModel = "qwen3.6-35b";
           defaultProvider = "llama.cpp";
-          skills = [ ./pi/skills ];
         };
       };
 
@@ -63,11 +58,23 @@
       home.sessionVariables.LLAMA_BASE_URL = baseUrl;
 
       home.file."${config.programs.pi-coding-agent.configDir}/mcp.json".text = builtins.toJSON {
-        mcpServers.nixos = {
-          command = lib.getExe pkgs.mcp-nixos;
-          description = "Look up nixpkgs packages, NixOS and home-manager options, and package versions";
-          # two tools, small enough to declare outright, and the local models don't search for tools
-          exposure = "direct";
+        # a couple of tools each, declared outright: the local models call tools but rarely open a skill
+        mcpServers = {
+          nixos = {
+            command = lib.getExe pkgs.mcp-nixos;
+            description = "Look up nixpkgs packages, NixOS and home-manager options, and package versions";
+            exposure = "direct";
+          };
+          searxng = {
+            command = lib.getExe pkgs.mcp-searxng;
+            description = "Search the web and read pages, through this PC's SearXNG";
+            env.SEARXNG_URL = inputs.self.lib.searxngOrigin osConfig.services.searx.settings.server;
+            exposure = "direct";
+            toolExposure = {
+              searxng_instance_info = "hidden";
+              searxng_search_suggestions = "hidden";
+            };
+          };
         };
       };
     };
