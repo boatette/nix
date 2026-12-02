@@ -35,6 +35,18 @@
         temp = 1.0;
         top-k = 20;
       };
+      # the same 35b without heretic's edit, for code and tool calls; 11-12 tok/s beside a gradle build
+      "qwen3.6-35b-coder" = {
+        hf-repo = "unsloth/Qwen3.6-35B-A3B-GGUF:UD-IQ3_XXS";
+        mmproj-url = "https://huggingface.co/ggml-org/Qwen3.6-35B-A3B-GGUF/resolve/main/mmproj-Qwen3.6-35B-A3B-Q8_0.gguf";
+        c = 32768;
+
+        # qwen's sampling for precise coding while thinking
+        min-p = 0;
+        reasoning-budget = 4096;
+        temp = 0.6;
+        top-k = 20;
+      };
       # 26b looped moe, 5.4b active a token, stronger on paper but 5-6 tok/s here; abliterated, with its mmlu kept
       "inkling2-mini" = {
         hf-repo = "mradermacher/Inkling-2-Mini-Uncensored-i1-GGUF:IQ3_M";
