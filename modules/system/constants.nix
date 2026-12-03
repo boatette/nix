@@ -9,7 +9,7 @@
   config.flake.constants =
     let
       username = "boatette";
-      release = "unstable";
+      release = "26.11";
       locale = "en_AU.UTF-8";
     in
     {
