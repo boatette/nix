@@ -338,6 +338,11 @@ Things that pass the checks but go wrong on the running system.
 - An idle behaviour named in `idle.nix` replaces the default one rather than merging with it. Give it its full action and timeout.
 - Blur on noctalia's surfaces comes only from umbriel's layer rules (`modules/programs/noctalia/umbriel/layer-rule.nix`), which need `blur_optimized = false`. noctalia's shadows stay off (`shadow.alpha = 0`), or the blur turns them into a halo.
 
+### luciole
+
+- **Its settings GUI shadows nix too.** luciole loads `~/.config/luciole/settings.toml` after the generated `config.toml`, so a key changed in Settings overrides nix until it is removed from there. Unlike noctalia, luciole only writes the file when Settings saves, and it reloads valid external changes live, so the stale keys can be deleted while it runs.
+- Keybinds can't be a bare letter: a printable key needs Ctrl or Alt, since typing starts a search. The vim motions in `modules/programs/luciole/keybinds.nix` are on Alt for this reason. An unknown command or a bad chord in `[browser.keybinds]` invalidates the whole file; the home-manager module runs `luciole config validate` at build time.
+
 ### umbriel
 
 - The compositor and its portal come from nixpkgs' NixOS module; home-manager only writes `config.toml`.
