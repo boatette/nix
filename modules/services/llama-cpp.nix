@@ -1,18 +1,6 @@
 { inputs, ... }:
 {
-  # inkling2's architecture arrived in llama.cpp 1.1.0, after the release branched
-  flake-file.inputs.nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-
   flake.lib.llm = {
-    # TODO: back to pkgs.llama-cpp once the release has 1.1.0
-    llamaCpp =
-      pkgs:
-      (import inputs.nixpkgs-unstable {
-        inherit (pkgs.stdenv.hostPlatform) system;
-        # for the cuda build
-        config.allowUnfree = true;
-      }).llama-cpp;
-
     # pi's default llama.cpp url
     port = 9931;
 
@@ -79,11 +67,11 @@
     }:
     let
       inherit (inputs.self.constants) username;
-      inherit (inputs.self.lib.llm) llamaCpp models port;
+      inherit (inputs.self.lib.llm) models port;
       inherit (config.users.users.${username}) home;
       cache = "${home}/ai-models/llm";
 
-      package = (llamaCpp pkgs).override { cudaSupport = true; };
+      package = pkgs.llama-cpp.override { cudaSupport = true; };
 
       preset = lib.generators.toINIWithGlobalSection { } {
         globalSection.version = 1;

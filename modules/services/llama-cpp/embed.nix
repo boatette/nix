@@ -12,7 +12,7 @@
     }:
     let
       inherit (inputs.self.constants) username;
-      inherit (inputs.self.lib.llm) embedPort llamaCpp;
+      inherit (inputs.self.lib.llm) embedPort;
       inherit (config.users.users.${username}) home;
       # apart from the chat models, which this router would otherwise list and could load on the cpu
       cache = "${home}/ai-models/embed";
@@ -52,7 +52,7 @@
         serviceConfig = {
           ExecStart = lib.escapeShellArgs [
             # the cpu build, so embedding never wakes the dgpu
-            (lib.getExe' (llamaCpp pkgs) "llama-server")
+            (lib.getExe' pkgs.llama-cpp "llama-server")
             "--host"
             "127.0.0.1"
             "--port"
