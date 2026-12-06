@@ -13,12 +13,8 @@
         inherit radius;
         capsule_thickness = 0.75;
 
-        # half of the 1920 wide screen: a quarter off each end
-        margin_ends = 480;
+        margin_ends = "25%";
         widget_spacing = 10;
-
-        # the arm turned portrait is 1080 wide, too narrow for the 480 above
-        monitor.${inputs.self.constants.monitors.arm}.margin_ends = 180;
 
         layer = "auto";
 
