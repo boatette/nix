@@ -28,7 +28,7 @@
           sidescrolloff = 8;
           wrap = false;
 
-          winborder = "rounded";
+          winborder = "single";
 
           updatetime = 250;
 

@@ -38,7 +38,7 @@
               };
 
               markdown = {
-                tables = preset "tables.rounded";
+                tables = preset "tables.single";
                 horizontal_rules = preset "horizontal_rules.thick";
               };
 

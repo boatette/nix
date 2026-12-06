@@ -1,6 +1,6 @@
 {
   flake.modules.nvf.nvim =
-    { lib, ... }:
+    { config, lib, ... }:
     {
       vim.binds.whichKey = {
         enable = true;
@@ -23,7 +23,11 @@
           "<leader>x" = "+Diagnostics";
         };
 
-        setupOpts.preset = "helix";
+        setupOpts = {
+          preset = "helix";
+          # the helix preset hardcodes a rounded border
+          win.border = config.vim.options.winborder;
+        };
       };
     };
 }
