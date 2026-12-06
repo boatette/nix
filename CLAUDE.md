@@ -69,7 +69,7 @@ assets/                  the wallpaper
 
 Rules:
 
-- `glass` is the only place to change roundness or translucency. umbriel's windows, noctalia's bar, dock and bar capsules, and selector read `radius` in pixels. noctalia's built-in radii (panels, cards, buttons, popups, the lockscreen login box), the greeter's and luciole's are fractions of 12, so they follow it through `radiusScale`, their `corner_radius_scale`. Toggles, sliders and dots stay round whatever it is: noctalia draws them at half their height. 0.8 is what noctalia hardcodes for the translucency it doesn't expose; foot, luciole, umbriel's unfocused windows and noctalia's surfaces read `opacity`.
+- `glass` is the only place to change roundness or translucency. umbriel's windows, noctalia's bar, dock, bar capsules and viewport ribbon, and selector read `radius` in pixels. noctalia's built-in radii (panels, cards, buttons, popups, the lockscreen login box), the greeter's and luciole's are fractions of 12, so they follow it through `radiusScale`, their `corner_radius_scale`. Toggles, sliders and dots stay round whatever it is: noctalia draws them at half their height. 0.8 is what noctalia hardcodes for the translucency it doesn't expose; foot, luciole, umbriel's unfocused windows and noctalia's surfaces read `opacity`.
 - Terminal programs draw their own box borders and are square through their own settings: nvim's `winborder` (which-key follows it), markview's tables, lazygit's `border`, btop's `rounded_corners`, rmpc's `border_symbols` and zellij's frames, the last two by default. yazi's popups and rmpc's modals are rounded in code.
 - `roles` mirror noctalia's builtin Rosé Pine scheme, so hand-coloured programs agree with the shell. Colour by role where there is one, and by palette name otherwise.
 - Moving to a new NixOS release is `release = "26.11";`, then `nfu`.
@@ -83,7 +83,7 @@ There are only ever two outputs: `eDP-1`, always there, and `HDMI-A-1`, on a swi
 - `modes.<connector>` is each output's mode string.
 - `layouts.{landscape,portrait}` are the arm's two positions as wlr-randr reports them, with nothing at negative coordinates, where XWayland misplaces clients. umbriel starts in `landscape` (`modules/programs/umbriel/output.nix`), and monitor-autorotate switches between them, writing each through `inputs.self.lib.umbrielLayout pkgs name layout`.
 
-Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/{bar,lockscreen-widgets}.nix`, `modules/system/session/greeter.nix`, `modules/programs/gaming/steam.nix` (gamescope's resolution and refresh) and `modules/services/monitor-autorotate.nix`.
+Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/lockscreen-widgets.nix`, `modules/system/session/greeter.nix`, `modules/programs/gaming/steam.nix` (gamescope's resolution and refresh) and `modules/services/monitor-autorotate.nix`.
 
 ## Other helpers
 
