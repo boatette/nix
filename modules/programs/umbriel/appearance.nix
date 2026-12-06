@@ -2,7 +2,7 @@
 {
   flake.modules.homeManager.boatette.programs.umbriel.settings.appearance = {
     border_width = 1;
-    outer_border_width = 0;
+    outer_border_width = 1;
     corner_radius = inputs.self.constants.glass.radius;
 
     prefer_no_csd = true;
