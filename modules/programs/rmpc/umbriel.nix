@@ -15,6 +15,7 @@
         y = 40;
         anchor = "top";
       };
+      title_bar = "off";
     }
   ];
 }
