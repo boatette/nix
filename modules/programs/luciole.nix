@@ -29,6 +29,7 @@
         always_show_tab_bar = false;
         chooser_show_hidden = true;
         chooser_show_preview = true;
+        corner_radius_scale = inputs.self.constants.glass.radiusScale;
         expandable_folders = true;
         hidden_last = true;
         show_hidden = true;

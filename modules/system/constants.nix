@@ -50,10 +50,13 @@
         size = 24;
       };
 
-      # noctalia hardcodes these for what it doesn't expose, so everything else matches them
-      glass = {
-        radius = 12;
+      # 0.8 is the translucency noctalia hardcodes where it has no setting
+      glass = rec {
+        radius = 0;
         opacity = 0.8;
+
+        # noctalia, its greeter and luciole multiply their built-in radii, the largest of which is 12, by this
+        radiusScale = radius / 12.0;
       };
 
       # rosé pine main as rrggbb, for whatever has no rosé pine port

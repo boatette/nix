@@ -2,13 +2,14 @@
 {
   flake.modules.homeManager.boatette =
     let
-      inherit (inputs.self.constants) fonts;
+      inherit (inputs.self.constants) fonts glass;
       inherit (inputs.self.lib) rebuild;
     in
     {
       programs.noctalia.settings.shell = {
         font_family = fonts.mono.name;
 
+        corner_radius_scale = glass.radiusScale;
         popup_shadows = false;
 
         settings_window_translucent = true;

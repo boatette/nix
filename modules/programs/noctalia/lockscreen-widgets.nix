@@ -29,7 +29,6 @@
 
             settings = {
               layout = "compact";
-              background_radius = inputs.self.constants.glass.radius * 1.0;
               show_unlock_hint = false;
             };
           }

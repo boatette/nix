@@ -62,14 +62,15 @@ assets/                  the wallpaper
 | `keyboard.{layout,options}`                     | XKB, shared by the session and the greeter                                                                       |
 | `fonts.{mono,sans}.{name,size}`                 | JetBrainsMono Nerd Font and Inter                                                                                |
 | `cursor.{name,size}`                            | the Rosé Pine cursor                                                                                             |
-| `glass.{radius,opacity}`                        | the corner radius and translucency of everything (12 and 0.8)                                                    |
+| `glass.{radius,opacity,radiusScale}`            | the corner radius and translucency of everything (0, square, and 0.8), and the radius as a `corner_radius_scale` |
 | `monitors`                                      | the two outputs, their modes and the arm's layouts (see [Monitors](#monitors))                                   |
 | `palette.<name>`                                | Rosé Pine main as `rrggbb` without `#`, the twelve colours plus `highlightLow`, `highlightMed`, `highlightHigh`  |
 | `roles.<role>`                                  | the palette name each role uses: `primary` rose, `secondary` foam, `tertiary` pine, `warning` gold, `error` love |
 
 Rules:
 
-- `glass` is the only place to change roundness or translucency. The bar, umbriel's windows and borders, foot, luciole, selector and noctalia's widgets all read it. 12 and 0.8 aren't arbitrary: they are what noctalia hardcodes for the parts it doesn't expose.
+- `glass` is the only place to change roundness or translucency. umbriel's windows, noctalia's bar, dock and bar capsules, and selector read `radius` in pixels. noctalia's built-in radii (panels, cards, buttons, popups, the lockscreen login box), the greeter's and luciole's are fractions of 12, so they follow it through `radiusScale`, their `corner_radius_scale`. Toggles, sliders and dots stay round whatever it is: noctalia draws them at half their height. 0.8 is what noctalia hardcodes for the translucency it doesn't expose; foot, luciole, umbriel's unfocused windows and noctalia's surfaces read `opacity`.
+- Terminal programs draw their own box borders and are square through their own settings: nvim's `winborder` (which-key follows it), markview's tables, lazygit's `border`, btop's `rounded_corners`, rmpc's `border_symbols` and zellij's frames, the last two by default. yazi's popups and rmpc's modals are rounded in code.
 - `roles` mirror noctalia's builtin Rosé Pine scheme, so hand-coloured programs agree with the shell. Colour by role where there is one, and by palette name otherwise.
 - Moving to a new NixOS release is `release = "26.11";`, then `nfu`.
 - A new value that several modules need, and that isn't already an option they can read, belongs in constants.
@@ -337,6 +338,7 @@ Things that pass the checks but go wrong on the running system.
 - `noctalia config export full` prints the effective config with defaults, which is the fastest way to find a real key name. `noctalia config validate <file>` only warns about unknown keys and still exits 0, so read its output.
 - An idle behaviour named in `idle.nix` replaces the default one rather than merging with it. Give it its full action and timeout.
 - Blur on noctalia's surfaces comes only from umbriel's layer rules (`modules/programs/noctalia/umbriel/layer-rule.nix`), which need `blur_optimized = false`. noctalia's shadows stay off (`shadow.alpha = 0`), or the blur turns them into a halo.
+- A change to `glass.radius` alone doesn't reach the greeter: auto-sync only fires on wallpaper, palette and font changes. After switching, run `noctalia msg greeter-sync`; `journalctl --user` then shows `synced shell appearance to greeter`.
 
 ### luciole
 
