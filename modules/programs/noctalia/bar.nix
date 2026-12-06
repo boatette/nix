@@ -24,8 +24,8 @@
         layer = "auto";
 
         start = [
-          "workspaces"
           "umbriel_companion"
+          "workspaces"
         ];
 
         center = [
