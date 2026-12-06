@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
   flake.modules.homeManager.boatette =
-    { osConfig, ... }:
+    { config, osConfig, ... }:
     let
       inherit (inputs.self.lib) rebuild;
     in
@@ -17,6 +17,7 @@
           notify = false;
           details_open_near_click = true;
           details_position = "auto";
+          github_token_file = "${config.xdg.configHome}/noctalia-nixos-updates/github-token";
           update_command = rebuild.upgrade;
 
           # no flatpak here, and its clean up only runs nix-gc.service, which nh clean replaces
