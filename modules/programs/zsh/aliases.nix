@@ -13,7 +13,7 @@
           ls = "${eza} -al";
           la = "${eza} -a";
           ll = "${eza} -l";
-          lt = "${eza} -aT";
+          lt = "${eza} -aT --git-ignore";
           "l." = ''eza -a | grep -e "^\."'';
 
           tarnow = "tar -acf";
