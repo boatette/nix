@@ -12,14 +12,16 @@
           panel_placement = "floating";
         };
 
-        "avivbintangaringga/nix-monitor" = {
-          branch = inputs.self.constants.nixpkgsBranch;
+        "dmopp/nixos-updates" = {
+          flake_dir = inputs.self.constants.flakeDir;
+          notify = false;
           panel_open_near_click = false;
           panel_placement = "floating";
-          show_update_available_notification = false;
           update_command = rebuild.upgrade;
-          clean_command = rebuild.clean;
-          hide_optimize_button = true;
+
+          # no flatpak here, and its clean up only runs nix-gc.service, which nh clean replaces
+          check_flatpak = false;
+          cleanup_button = false;
         };
 
         # only on the bar while recording, as its stop button

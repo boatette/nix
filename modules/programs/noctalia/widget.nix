@@ -54,12 +54,9 @@
         style = "minimal";
       };
 
-      nix_monitor = {
-        update_available_color = "error";
-        checking_color = "secondary";
-        up_to_date_color = "primary";
-        show_text = false;
-        type = "avivbintangaringga/nix-monitor:nix-monitor";
+      nixos_updates = {
+        type = "dmopp/nixos-updates:updates";
+        hide_when_up_to_date = true;
       };
 
       noctaproton_vpn.type = "riversyx/noctaproton-vpn:bar";

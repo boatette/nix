@@ -57,7 +57,7 @@ assets/                  the wallpaper
 | `username`, `description`, `email`              | the user account and git identity                                                                                |
 | `flakeDir`, `repo`                              | where the flake is checked out (`~/nix`), and its GitHub repo                                                    |
 | `release`                                       | the NixOS release tracked: `"unstable"`, or `"26.11"` once that is out                                           |
-| `nixpkgsBranch`, `homeManagerBranch`            | the branches `release` means, used by the inputs, qutebrowser's nix searches and noctalia's nix-monitor          |
+| `nixpkgsBranch`, `homeManagerBranch`            | the branches `release` means, used by the inputs and qutebrowser's nix searches                                  |
 | `locale`, `locales`, `timeZone`, `stateVersion` | system basics; `locales` are the ones glibc builds, for the system and every FHS env                             |
 | `keyboard.{layout,options}`                     | XKB, shared by the session and the greeter                                                                       |
 | `fonts.{mono,sans}.{name,size}`                 | JetBrainsMono Nerd Font and Inter                                                                                |

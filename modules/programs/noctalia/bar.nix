@@ -50,7 +50,7 @@
           "recorder"
           "privacy"
           "tray"
-          "nix_monitor"
+          "nixos_updates"
           "group:connectivity"
           "volume"
           "battery"

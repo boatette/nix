@@ -4,7 +4,7 @@
     "noctalia/umbriel-companion"
 
     "0rgl/localsend-plus"
-    "avivbintangaringga/nix-monitor"
+    "dmopp/nixos-updates"
     "knyrps/nix-search"
     "luochen1990/niri-ribbon"
     "radimous/prismlauncher-instances"
