@@ -194,7 +194,7 @@
           "Print" = "spawn noctalia msg screenshot-fullscreen";
           "Mod+Shift+S" = "spawn noctalia msg screenshot-region";
           "Shift+Print" = "${recorder} toggle";
-          "Mod+Alt+S" = "${recorder} start region";
+          "Alt+Z" = "${recorder} start region";
         };
     };
 }
