@@ -11,6 +11,14 @@
         overlays = [
           inputs.self.overlays.default
 
+          # a property read from a caller the secret service hasn't registered yet returned null without an error,
+          # glib aborted, and dbus restarted the daemon locked, so it asked for the login password
+          (_final: prev: {
+            gnome-keyring = prev.gnome-keyring.overrideAttrs (old: {
+              patches = (old.patches or [ ]) ++ [ ./patches/gnome-keyring-unknown-caller.patch ];
+            });
+          })
+
           # fhs envs bundle all 230M of glibc's locales as a fallback for the host's LOCALE_ARCHIVE;
           # this is the same archive the system builds from i18n.supportedLocales
           (final: prev: {

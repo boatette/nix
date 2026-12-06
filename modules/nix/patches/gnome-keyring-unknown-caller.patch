@@ -1,0 +1,15 @@
+--- a/daemon/dbus/gkd-secret-objects.c	2026-03-16 10:11:07.000000000 +1100
++++ b/daemon/dbus/gkd-secret-objects.c	2026-12-06 18:07:57.048294428 +1100
+@@ -430,7 +430,11 @@
+ 
+ 	/* The session we're using to access the object */
+ 	session = gkd_secret_service_get_pkcs11_session (self->service, sender);
+-	g_return_val_if_fail (session, FALSE);
++	if (!session) {
++		g_free (c_ident);
++		g_free (i_ident);
++		goto out;
++	}
+ 
+ 	if (i_ident) {
+ 		gck_builder_add_ulong (&builder, CKA_CLASS, CKO_SECRET_KEY);
