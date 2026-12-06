@@ -45,7 +45,7 @@
           session_placement = "floating";
           wallpaper_placement = "floating";
 
-          control_center_position = "top_center";
+          control_center_position = "auto";
           session_position = "top_center";
           wallpaper_position = "top_center";
 

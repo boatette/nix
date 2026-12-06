@@ -8,15 +8,15 @@
     {
       programs.noctalia.settings.plugin_settings = {
         "noctalia/umbriel-companion" = {
-          panel_open_near_click = false;
+          panel_open_near_click = true;
           panel_placement = "floating";
         };
 
         "dmopp/nixos-updates" = {
           flake_dir = inputs.self.constants.flakeDir;
           notify = false;
-          panel_open_near_click = false;
-          panel_placement = "floating";
+          details_open_near_click = true;
+          details_position = "auto";
           update_command = rebuild.upgrade;
 
           # no flatpak here, and its clean up only runs nix-gc.service, which nh clean replaces
@@ -29,19 +29,20 @@
 
         "riversyx/noctaproton-vpn" = {
           panel_placement = "floating";
-          panel_position = "top_center";
+          panel_position = "auto";
         };
 
         "rylos/tailnet" = {
           panel_placement = "floating";
-          panel_position = "top_center";
+          panel_position = "auto";
         };
 
         "0rgl/localsend-plus" = {
           alias = osConfig.networking.hostName;
           luciole_menu = true;
+          panel_open_near_click = true;
           panel_placement = "floating";
-          panel_position = "top_center";
+          panel_position = "auto";
         };
       };
     };
