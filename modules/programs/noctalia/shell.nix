@@ -87,6 +87,8 @@
         };
 
         shadow.alpha = 0.0;
+
+        window_switcher.mru = true;
       };
     };
 }
