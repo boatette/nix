@@ -49,7 +49,7 @@
       };
 
       workspaces = {
-        hide_when_empty = true;
+        hide_when_empty = false;
         show_tooltip = false;
         style = "minimal";
       };
