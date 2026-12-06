@@ -3,6 +3,15 @@
   flake.modules.homeManager.boatette =
     let
       inherit (inputs.self.constants.glass) radius opacity;
+
+      # an invisible capsule that only folds its widgets into the first, unfolding toward the centre so the hovered glyph stays put
+      accordion = id: members: {
+        inherit id members;
+        accordion = true;
+        accordion_direction = "start";
+        opacity = 0.0;
+        padding = 0.0;
+      };
     in
     {
       programs.noctalia.settings.bar.default = {
@@ -26,24 +35,40 @@
         start = [
           "umbriel_companion"
           "workspaces"
+          "ribbon"
+          "scratchpads"
         ];
 
         center = [
+          "media"
           "clock"
-          "audio_visualizer"
           "weather"
         ];
 
         end = [
-          "nix_monitor"
-          "tailnet"
-          "noctaproton_vpn"
-          "network"
-          "bluetooth"
-          "battery"
-          "volume"
-          "notifications"
+          "group:system"
+          "recorder"
+          "privacy"
           "tray"
+          "nix_monitor"
+          "group:connectivity"
+          "volume"
+          "battery"
+          "notifications"
+        ];
+
+        capsule_group = [
+          (accordion "system" [
+            "cpu"
+            "ram"
+            "temp"
+          ])
+          (accordion "connectivity" [
+            "network"
+            "bluetooth"
+            "tailnet"
+            "noctaproton_vpn"
+          ])
         ];
       };
     };

@@ -4,6 +4,8 @@
     let
       jq = lib.getExe pkgs.jq;
 
+      recorder = "spawn noctalia msg plugin noctalia/screen_recorder:service all";
+
       locked = action: {
         inherit action;
         allow_when_locked = true;
@@ -191,6 +193,8 @@
 
           "Print" = "spawn noctalia msg screenshot-fullscreen";
           "Mod+Shift+S" = "spawn noctalia msg screenshot-region";
+          "Shift+Print" = "${recorder} toggle";
+          "Mod+Alt+S" = "${recorder} start region";
         };
     };
 }

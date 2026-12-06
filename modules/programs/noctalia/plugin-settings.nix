@@ -22,6 +22,9 @@
           hide_optimize_button = true;
         };
 
+        # only on the bar while recording, as its stop button
+        "noctalia/screen_recorder".hide_inactive = true;
+
         "riversyx/noctaproton-vpn" = {
           panel_placement = "floating";
           panel_position = "top_center";
