@@ -17,6 +17,7 @@
           notify = false;
           details_open_near_click = true;
           details_position = "auto";
+          panel_placement = "floating";
           github_token_file = "${config.xdg.configHome}/noctalia-nixos-updates/github-token";
           update_command = rebuild.upgrade;
 
