@@ -66,6 +66,7 @@
       ribbon = {
         type = "luochen1990/niri-ribbon:ribbon";
         inherit (inputs.self.constants.glass) radius;
+        gaps = 8.0;
         hide_non_scrolling = true;
         show_active_window = true;
       };
