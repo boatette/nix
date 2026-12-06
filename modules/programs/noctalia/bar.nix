@@ -9,11 +9,13 @@
         thickness = 32;
 
         background_opacity = opacity;
+        border_width = 1.0;
 
         inherit radius;
+        capsule_radius = radius;
         capsule_thickness = 0.75;
 
-        margin_ends = "25%";
+        margin_ends = 0;
         widget_spacing = 10;
 
         layer = "auto";
