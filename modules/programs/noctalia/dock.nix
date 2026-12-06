@@ -16,6 +16,8 @@
 
         icon_size = 40;
 
+        margin_edge = 8;
+
         inherit radius;
 
         show_dots = true;
