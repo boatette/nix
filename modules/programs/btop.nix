@@ -33,6 +33,7 @@ in
 
         settings = {
           color_theme = "rose-pine";
+          rounded_corners = false;
           theme_background = false;
 
           shown_boxes = "cpu mem net proc gpu0 gpu1";

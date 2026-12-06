@@ -17,11 +17,10 @@ in
         (
             name: "${name}",
             borders: "ALL",
-            border_symbols: Rounded,
             pane: Split(
                 size: "100%",
                 direction: Vertical,
-                panes: [(pane: Pane(${pane}), size: "100%", borders: "${borders}", border_symbols: Rounded)],
+                panes: [(pane: Pane(${pane}), size: "100%", borders: "${borders}")],
             ),
         ),
       '';

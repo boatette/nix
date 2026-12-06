@@ -22,10 +22,7 @@
           show_release_notes = false;
           show_startup_tips = false;
 
-          ui.pane_frames = {
-            rounded_corners = true;
-            hide_session_name = true;
-          };
+          ui.pane_frames.hide_session_name = true;
 
           copy_on_select = true;
           scroll_buffer_size = 50000;
