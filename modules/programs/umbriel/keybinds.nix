@@ -21,6 +21,28 @@
           fi
         ''}";
 
+      # umbriel has no osd of its own, so the result is read back into noctalia's
+      setLayout =
+        args:
+        let
+          # umbriel-companion's glyphs, so the osd matches its bar widget
+          icons = {
+            dwindle = "binary-tree";
+            master = "layout-sidebar";
+            scrolling = "columns-3";
+            stacking = "app-window";
+          };
+        in
+        "spawn ${pkgs.writeShellScript "set-layout" ''
+          umbriel msg workspace-set-layout ${args}
+          IFS=$'\t' read -r icon name < <(umbriel workspaces --json | ${jq} -r '
+            first(.[] | select(.focused)).layout
+            | [${builtins.toJSON icons}[.] // "layout", (.[:1] | ascii_upcase) + .[1:]]
+            | @tsv
+          ')
+          exec noctalia msg osd-show "$icon" "$name"
+        ''}";
+
       arrows = {
         H = "Left";
         J = "Down";
@@ -139,8 +161,8 @@
           "Mod+Alt+Shift+R" = "window-cycle-secondary-extent-back";
 
           "Mod+A" = "column-toggle-tabbed";
-          "Mod+O" = "workspace-set-layout toggle";
-          "Mod+Shift+O" = "workspace-set-layout toggle scrolling stacking master dwindle";
+          "Mod+O" = setLayout "toggle";
+          "Mod+Shift+O" = setLayout "toggle scrolling stacking master dwindle";
 
           "Mod+U" = "scratchpad-toggle main";
           "Mod+Shift+U" = "window-move-to-scratchpad main";
