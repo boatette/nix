@@ -60,6 +60,7 @@
         capsule_group = [
           (accordion "system" [
             "cpu"
+            "power_profile"
             "ram"
             "temp"
           ])
