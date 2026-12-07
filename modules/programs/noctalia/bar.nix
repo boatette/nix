@@ -33,7 +33,6 @@
         layer = "auto";
 
         start = [
-          "umbriel_companion"
           "workspaces"
           "ribbon"
           "scratchpads"

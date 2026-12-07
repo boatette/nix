@@ -7,10 +7,8 @@
     in
     {
       programs.noctalia.settings.plugin_settings = {
-        "noctalia/umbriel-companion" = {
-          panel_open_near_click = true;
-          panel_placement = "floating";
-        };
+        # only on the bar while recording, as its stop button
+        "noctalia/screen_recorder".hide_inactive = true;
 
         "dmopp/nixos-updates" = {
           flake_dir = inputs.self.constants.flakeDir;
@@ -25,9 +23,6 @@
           check_flatpak = false;
           cleanup_button = false;
         };
-
-        # only on the bar while recording, as its stop button
-        "noctalia/screen_recorder".hide_inactive = true;
 
         "riversyx/noctaproton-vpn" = {
           panel_placement = "floating";

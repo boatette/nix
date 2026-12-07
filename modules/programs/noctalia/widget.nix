@@ -78,7 +78,5 @@
       };
 
       tailnet.type = "rylos/tailnet:bar";
-
-      umbriel_companion.type = "noctalia/umbriel-companion:bar";
     };
 }
