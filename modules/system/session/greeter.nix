@@ -13,6 +13,7 @@
 
         settings = {
           appearance = {
+            corner_radius_scale = inputs.self.constants.glass.radius;
             hide_logo = true;
             password_style = "random";
             scheme_selector_position = "hidden";
