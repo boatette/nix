@@ -40,6 +40,7 @@
         panel = {
           list_item_background = true;
           transparency_mode = "soft";
+          border_width = 2.0;
 
           control_center_placement = "floating";
           session_placement = "floating";

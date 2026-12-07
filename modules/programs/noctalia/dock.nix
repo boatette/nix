@@ -12,7 +12,7 @@
         smart_auto_hide = true;
 
         background_opacity = opacity;
-        border_width = 1.0;
+        border_width = 2.0;
 
         icon_size = 40;
 
