@@ -36,7 +36,8 @@
 
       tray = {
         detached_panel = true;
-        drawer = true;
+        drawer = false;
+        peek = true;
       };
 
       volume = peek // {
