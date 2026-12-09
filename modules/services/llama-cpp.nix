@@ -47,6 +47,21 @@
         temp = 0.6;
         top-k = 20;
       };
+      # 35b moe with 3b active, 18-19 tok/s; its 20b n-gram table stays on the ssd and is read as needed
+      "qwen4-35b" = {
+        # openuncensored's abliteration, 2 refusals in 100 with mmlu kept; at 3 bits it outgrows the 12G cap
+        hf-repo = "bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF:IQ2_M";
+        # the abliteration leaves the vision tower byte for byte qwen's, so the base model's projector fits
+        mmproj-url = "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-Q8_0.gguf";
+        c = 32768;
+
+        # qwen's sampling for thinking; the penalty and budget keep a 2-bit quant from thinking in circles
+        min-p = 0;
+        presence-penalty = 1.5;
+        reasoning-budget = 4096;
+        temp = 1.0;
+        top-k = 20;
+      };
       # 26b looped moe, 5.4b active a token, stronger on paper but 5-6 tok/s here; abliterated, with its mmlu kept
       "inkling2-mini" = {
         hf-repo = "mradermacher/Inkling-2-Mini-Uncensored-i1-GGUF:IQ3_M";
@@ -84,6 +99,8 @@
             # the projector runs on the cpu, leaving the 4 GB card to the language layers
             no-mmproj-offload = true;
             parallel = 1;
+            # llama.cpp takes only the 4 p-cores; with the e-cores the 35b models generate 15-20% faster
+            threads = 8;
             ubatch-size = 256;
           };
         };
