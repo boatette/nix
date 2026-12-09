@@ -40,7 +40,7 @@ if [[ -z $question ]]; then
   exit 2
 fi
 
-# qwen's template reads enable_thinking, inkling's reasoning_effort
+# qwen's template reads enable_thinking, inkling's reasoning_effort; qwen4's rejects any level but xhigh, high, low and off
 request=$(jq -n --arg model "$model" --arg system "$system" --arg question "$question" --argjson think "$think" '{
   model: $model,
   stream: true,
@@ -48,7 +48,7 @@ request=$(jq -n --arg model "$model" --arg system "$system" --arg question "$que
   max_tokens: 8192,
   messages: [{role: "system", content: $system}, {role: "user", content: $question}],
   chat_template_kwargs: {enable_thinking: $think},
-  reasoning_effort: (if $think then "medium" else "none" end)
+  reasoning_effort: (if $think then "high" else "none" end)
 }')
 
 # the thinking goes to stderr, dimmed, so a pipe gets only the answer
