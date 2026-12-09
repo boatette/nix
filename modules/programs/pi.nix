@@ -49,7 +49,7 @@
         };
 
         settings = {
-          defaultModel = "qwen3.6-35b";
+          defaultModel = "qwen4-35b";
           defaultProvider = "llama.cpp";
         };
       };

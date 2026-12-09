@@ -5,7 +5,7 @@
   writeShellApplication,
 
   llamaOrigin ? "http://127.0.0.1:9931",
-  model ? "qwen3.6-35b",
+  model ? "qwen4-35b",
 }:
 writeShellApplication {
   name = "ask";
