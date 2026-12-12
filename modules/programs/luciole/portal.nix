@@ -1,7 +1,7 @@
 {
   flake.modules.nixos.aspire =
-    { config, ... }:
+    { pkgs, ... }:
     {
-      xdg.portal.extraPortals = [ config.programs.luciole.package ];
+      xdg.portal.extraPortals = [ pkgs.luciole ];
     };
 }

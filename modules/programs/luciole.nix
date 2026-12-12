@@ -1,40 +1,46 @@
 { inputs, ... }:
 {
-  flake-file.inputs.luciole.url = "github:noctalia-dev/luciole/cachix";
-
   flake.modules.nixos.aspire =
     { pkgs, ... }:
     {
-      imports = [ inputs.luciole.nixosModules.default ];
-
-      assertions = [ (inputs.self.lib.glibcAssertion pkgs "luciole") ];
-
-      programs.luciole.enable = true;
-
-      nix.settings = {
-        extra-substituters = [ "https://noctalia.cachix.org" ];
-        extra-trusted-public-keys = [
-          "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-        ];
-      };
+      environment.systemPackages = [ pkgs.luciole ];
     };
 
-  flake.modules.homeManager.boatette = {
-    imports = [ inputs.luciole.homeModules.default ];
+  flake.modules.homeManager.boatette =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      toml = pkgs.formats.toml { };
+      settings = toml.generate "luciole-config.toml" config.programs.luciole.settings;
+    in
+    {
+      options.programs.luciole.settings = lib.mkOption {
+        inherit (toml) type;
+        default = { };
+        description = "luciole's config.toml";
+      };
 
-    programs.luciole = {
-      enable = true;
+      config = {
+        # an unknown command or a bad chord invalidates the whole file, so fail the build instead
+        xdg.configFile."luciole/config.toml".source = pkgs.runCommand "luciole-config.toml" { } ''
+          ${lib.getExe pkgs.luciole} config validate ${settings}
+          cp ${settings} $out
+        '';
 
-      settings.browser = {
-        always_show_tab_bar = false;
-        chooser_show_hidden = true;
-        chooser_show_preview = true;
-        corner_radius_scale = inputs.self.constants.glass.radiusScale;
-        expandable_folders = true;
-        hidden_last = true;
-        show_hidden = true;
-        show_permanent_deletion = true;
+        programs.luciole.settings.browser = {
+          always_show_tab_bar = false;
+          chooser_show_hidden = true;
+          chooser_show_preview = true;
+          corner_radius_scale = inputs.self.constants.glass.radiusScale;
+          expandable_folders = true;
+          hidden_last = true;
+          show_hidden = true;
+          show_permanent_deletion = true;
+        };
       };
     };
-  };
 }

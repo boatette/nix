@@ -33,7 +33,6 @@
         pre-commit.follows = "";
       };
     };
-    luciole.url = "github:noctalia-dev/luciole/cachix";
     monitor-autorotate = {
       url = "github:boatette/monitor-autorotate";
       inputs.nixpkgs.follows = "nixpkgs";
