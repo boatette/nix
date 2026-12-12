@@ -61,7 +61,8 @@
       workspaces = lib.concatMapAttrs (
         key: n:
         let
-          workspace = toString n;
+          # a bare number is a workspace name, and these outputs' workspaces are dynamic and unnamed
+          workspace = "--index ${toString n}";
         in
         {
           "Mod+${key}" = "workspace-switch ${workspace}";
