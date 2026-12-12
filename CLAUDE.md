@@ -103,7 +103,6 @@ Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/locksc
 | `qtFont font`                                                           | `modules/nix/flake-parts/lib.nix`                       | a Qt font string from a `constants.fonts` entry                                                   |
 | `nvidiaOffloadEnv`                                                      | same                                                    | the PRIME offload environment variables                                                           |
 | `nvidiaOffloadWrap pkgs pkg bin`                                        | same                                                    | wraps `bin` to run on the dGPU                                                                    |
-| `glibcAssertion pkgs input`                                             | same                                                    | an assertion that an input's own nixpkgs has at least the system's glibc                          |
 | `nvim.{cmd,lua,mod}`                                                    | `modules/programs/nvim/lib.nix`                         | nvf keymap constructors                                                                           |
 
 ## Conventions
@@ -133,7 +132,6 @@ Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/locksc
 
 - Prefer nixpkgs. An input stays only when nixpkgs lacks it or lags in a way that matters (claude-code and grok want the newest release).
 - Every flake input sets `inputs.nixpkgs.follows = "nixpkgs"`. Compositor, shell and greeter inputs that brought their own nixpkgs once had a different glibc from the system Mesa, and the greeter boot-looped (2026-10-06).
-- The one exception is luciole, which tracks its `cachix` branch without `follows` so noctalia.cachix.org has it prebuilt. Its module asserts `glibcAssertion`, so a cachix branch on an older glibc fails evaluation rather than the boot.
 - Dev-only inputs of inputs are emptied with `follows = ""`, and duplicates follow ours (flake-parts).
 - A repo that isn't a flake (themes) gets `flake = false`.
 - The user's own projects are `github:boatette/<name>` (monitor-autorotate, selector, toothless). `nrsd`/`nrbd` build them from their working trees in `~/Projects`.
@@ -343,11 +341,12 @@ Things that pass the checks but go wrong on the running system.
 ### luciole
 
 - **Its settings GUI shadows nix too.** luciole loads `~/.config/luciole/settings.toml` after the generated `config.toml`, so a key changed in Settings overrides nix until it is removed from there. Unlike noctalia, luciole only writes the file when Settings saves, and it reloads valid external changes live, so the stale keys can be deleted while it runs.
-- Keybinds can't be a bare letter: a printable key needs Ctrl or Alt, since typing starts a search. The vim motions in `modules/programs/luciole/keybinds.nix` are on Alt for this reason. An unknown command or a bad chord in `[browser.keybinds]` invalidates the whole file; the home-manager module runs `luciole config validate` at build time.
+- Keybinds can't be a bare letter: a printable key needs Ctrl or Alt, since typing starts a search. The vim motions in `modules/programs/luciole/keybinds.nix` are on Alt for this reason. An unknown command or a bad chord in `[browser.keybinds]` invalidates the whole file, so `modules/programs/luciole.nix` runs `luciole config validate` at build time.
 
 ### umbriel
 
 - The compositor and its portal come from nixpkgs' NixOS module; home-manager only writes `config.toml`.
+- A bare number in a workspace action is a workspace name, not a position. The outputs' workspaces are dynamic and unnamed, so bind them with `--index <n>`; `config validate` doesn't catch it, the action just fails with `unknown workspace`.
 - Window rules apply in order. A program that draws its own translucency (foot, luciole) needs `opacity = 1.0`, or it is faded twice.
 - umbriel's `config validate` rejects `duration_ms` on an animation that uses a spring curve.
 
