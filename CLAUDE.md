@@ -335,7 +335,7 @@ Things that pass the checks but go wrong on the running system.
 - **Lockscreen widgets** must be complete per output: placed for a 1920x1080 output, with a login box on every output (disabled on all but the primary). Otherwise noctalia copies the whole section into its state file. When HDMI-A-1 turns portrait, noctalia saves `lockscreen_widgets` into state anyway, and that is unavoidable. Desktop widgets are off.
 - `noctalia config export full` prints the effective config with defaults, which is the fastest way to find a real key name. `noctalia config validate <file>` only warns about unknown keys and still exits 0, so read its output.
 - An idle behaviour named in `idle.nix` replaces the default one rather than merging with it. Give it its full action and timeout.
-- Blur on noctalia's surfaces comes only from umbriel's layer rules (`modules/programs/noctalia/umbriel/layer-rule.nix`), which need `blur_optimized = false`. noctalia's shadows stay off (`shadow.alpha = 0`), or the blur turns them into a halo.
+- noctalia asks for blur on its own surfaces through `ext-background-effect` (the bar's and dock's `compositor_blur`, on by default), shaped to what it draws, and its request beats umbriel's layer rules. Those rules (`modules/programs/noctalia/umbriel/layer-rule.nix`) only set `blur_optimized = false`. noctalia's shadows stay off (`shadow.alpha = 0`), or the blur turns them into a halo.
 - A change to `glass.radius` alone doesn't reach the greeter: auto-sync only fires on wallpaper, palette and font changes. After switching, run `noctalia msg greeter-sync`; `journalctl --user` then shows `synced shell appearance to greeter`.
 
 ### luciole
@@ -348,6 +348,7 @@ Things that pass the checks but go wrong on the running system.
 - The compositor and its portal come from nixpkgs' NixOS module; home-manager only writes `config.toml`.
 - A bare number in a workspace action is a workspace name, not a position. The outputs' workspaces are dynamic and unnamed, so bind them with `--index <n>`; `config validate` doesn't catch it, the action just fails with `unknown workspace`.
 - Window rules apply in order. A program that draws its own translucency (foot, luciole) needs `opacity = 1.0`, or it is faded twice.
+- Apps can ask umbriel for blur themselves through `ext-background-effect`, and the request beats a rule. foot and GTK 4 apps send an empty one (no blur) unless told to blur, so the catch-all window rule sets `blur_client_requests = false` and windows blur by rule only. Layer surfaces aren't covered by it: selector and noctalia shape their own blur.
 - umbriel's `config validate` rejects `duration_ms` on an animation that uses a spring curve.
 
 ### System
