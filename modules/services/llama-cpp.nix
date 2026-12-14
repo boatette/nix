@@ -19,34 +19,6 @@
         mmproj-url = "https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/resolve/main/mmproj-gemma-4-26B-A4B-it-Q8_0.gguf";
         c = 16384;
       };
-      # 35b moe with 3b active, 14-17 tok/s; 10 refusals in 100 at 0.0015 kl
-      "qwen3.6-35b" = {
-        hf-repo = "mradermacher/Qwen3.6-35B-A3B-uncensored-heretic-i1-GGUF:IQ3_XXS";
-        # the heretic repo's projectors are empty placeholders; the base model's fits its language weights
-        mmproj-url = "https://huggingface.co/ggml-org/Qwen3.6-35B-A3B-GGUF/resolve/main/mmproj-Qwen3.6-35B-A3B-Q8_0.gguf";
-        # room for search results and the pages read
-        c = 32768;
-
-        # qwen's sampling for thinking; on llama.cpp's own it once thought in circles for 8k tokens
-        min-p = 0;
-        presence-penalty = 1.5;
-        # a think that loops anyway is ended here, about 4 minutes in
-        reasoning-budget = 4096;
-        temp = 1.0;
-        top-k = 20;
-      };
-      # the same 35b without heretic's edit, for code and tool calls; 11-12 tok/s beside a gradle build
-      "qwen3.6-35b-coder" = {
-        hf-repo = "unsloth/Qwen3.6-35B-A3B-GGUF:UD-IQ3_XXS";
-        mmproj-url = "https://huggingface.co/ggml-org/Qwen3.6-35B-A3B-GGUF/resolve/main/mmproj-Qwen3.6-35B-A3B-Q8_0.gguf";
-        c = 32768;
-
-        # qwen's sampling for precise coding while thinking
-        min-p = 0;
-        reasoning-budget = 4096;
-        temp = 0.6;
-        top-k = 20;
-      };
       # 35b moe with 3b active, 18-19 tok/s; its 20b n-gram table stays on the ssd and is read as needed
       "qwen4-35b" = {
         # openuncensored's abliteration, 2 refusals in 100 with mmlu kept; at 3 bits it outgrows the 12G cap
@@ -61,6 +33,9 @@
         reasoning-budget = 4096;
         temp = 1.0;
         top-k = 20;
+        # no mtp drafting: ggml-org's q8_0 mtp sidecar (spec-type = draft-mtp) took it from 14.7 to 4.5 tok/s on
+        # 13 dec 2026, 25-74% of drafts accepted; checking drafted tokens reads more experts from ram, and the
+        # draft's vram pushes layers off the card
       };
       # 26b looped moe, 5.4b active a token, stronger on paper but 5-6 tok/s here; abliterated, with its mmlu kept
       "inkling2-mini" = {
