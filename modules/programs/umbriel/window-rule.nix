@@ -3,6 +3,8 @@
   flake.modules.homeManager.boatette.programs.umbriel.settings.window_rule = lib.mkBefore [
     {
       blur = true;
+      # foot and gtk4 apps send an empty ext-background-effect region unless asked to blur, which beats the rule
+      blur_client_requests = false;
     }
 
     {
