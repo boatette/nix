@@ -499,11 +499,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795605777,
-        "narHash": "sha256-2CgU/jEP99tjgkExz0pQKf47JB8nT417gHXYzcmpanY=",
+        "lastModified": 1797420331,
+        "narHash": "sha256-wvDX1Ke78sFDphkKOp5Uj9SiaCZjx6QGsBpEeMzRpNQ=",
         "owner": "boatette",
         "repo": "selector",
-        "rev": "1eebf375c6f676af57e6c77d402787b79b2c8337",
+        "rev": "fa3aee4367fad9d57a592ff63a98a6b224d0e394",
         "type": "github"
       },
       "original": {
