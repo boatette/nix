@@ -16,5 +16,11 @@
         margin_y = 0;
       };
     };
+
+    # umbriel stacks a layer by creation order, so selector's full-screen bottom surface must come first
+    systemd.user.services.toothless.Unit = {
+      After = [ "selector.service" ];
+      PartOf = [ "selector.service" ];
+    };
   };
 }
