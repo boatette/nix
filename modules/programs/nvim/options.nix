@@ -12,11 +12,14 @@
         globals = {
           maplocalleader = " ";
 
+          # yazi opens directories, in place of netrw and nvim's own dir listing
           loaded_netrw = 1;
           loaded_netrwPlugin = 1;
+          loaded_nvim_dir_plugin = 1;
+
+          loaded_nvim_zip_plugin = 1;
           loaded_rplugin = 1;
           loaded_tarPlugin = 1;
-          loaded_zipPlugin = 1;
         };
 
         options = {
