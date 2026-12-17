@@ -16,7 +16,7 @@
 
       utilityWindow = /* lua */ ''
         vim.bo[ev.buf].buflisted = false
-        vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = ev.buf, silent = true, desc = "Close" })
+        vim.keymap.set("n", "q", "<cmd>close<cr>", { buf = ev.buf, silent = true, desc = "Close" })
       '';
 
       prose = /* lua */ ''

@@ -28,11 +28,11 @@
 
           hooks.yazi_opened = mkLuaInline /* lua */ ''
             function(_, buffer, _)
-                vim.keymap.set("t", "<Esc><Esc>", "<Esc><Esc>", { buffer = buffer })
-                vim.keymap.set("t", "<Esc>", "<Esc>", { buffer = buffer, nowait = true })
+                vim.keymap.set("t", "<Esc><Esc>", "<Esc><Esc>", { buf = buffer })
+                vim.keymap.set("t", "<Esc>", "<Esc>", { buf = buffer, nowait = true })
 
                 for _, key in ipairs({ "<Esc>", "q" }) do
-                    vim.keymap.set("n", key, "<cmd>startinsert<cr>", { buffer = buffer, nowait = true })
+                    vim.keymap.set("n", key, "<cmd>startinsert<cr>", { buf = buffer, nowait = true })
                 end
             end
           '';

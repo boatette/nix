@@ -33,7 +33,7 @@
                   on_attach = mkLuaInline /* lua */ ''
                     function(_, bufnr)
                         local function map(key, cmd, desc)
-                            vim.keymap.set("n", key, "<cmd>RustLsp " .. cmd .. "<cr>", { buffer = bufnr, desc = desc })
+                            vim.keymap.set("n", key, "<cmd>RustLsp " .. cmd .. "<cr>", { buf = bufnr, desc = desc })
                         end
 
                         map("<leader>rr", "runnables", "Runnables")

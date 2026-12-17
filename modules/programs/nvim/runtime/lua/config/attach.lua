@@ -45,20 +45,20 @@ function M.on_attach(ev)
             "n",
             "<leader>ch",
             "<cmd>ClangdSwitchSourceHeader<cr>",
-            { buffer = buf, desc = "Switch source/header" }
+            { buf = buf, desc = "Switch source/header" }
         )
     end
 
     if client:supports_method("textDocument/documentHighlight") then
         local group = vim.api.nvim_create_augroup("DocumentHighlight" .. buf, { clear = true })
         vim.api.nvim_create_autocmd("CursorHold", {
-            buffer = buf,
+            buf = buf,
             group = group,
             callback = vim.lsp.buf.document_highlight,
             desc = "Highlight symbol under cursor",
         })
         vim.api.nvim_create_autocmd("CursorMoved", {
-            buffer = buf,
+            buf = buf,
             group = group,
             callback = vim.lsp.buf.clear_references,
             desc = "Clear highlight on cursor move",
