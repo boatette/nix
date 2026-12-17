@@ -10,7 +10,11 @@
     in
     {
       vim.keymaps = [
-        (cmd "n" "<Esc>" "<cmd>nohlsearch<cr>" "Clear search highlight")
+        # <C-l>, which clears multicursors by default, focuses the right window here
+        (cmd "n" "<Esc>"
+          "<cmd>nohlsearch<bar>call nvim_buf_clear_namespace(0, nvim_create_namespace('nvim.multicursor'), 0, -1)<cr>"
+          "Clear search highlight and multicursors"
+        )
         (cmd "n" "<leader>v" "ggVG" "Select whole buffer")
         (cmd "x" "p" "\"_dP`[v`]=" "Paste without yank")
         (cmd "n" "J" "mzJ`z" "Better join")
