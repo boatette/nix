@@ -79,11 +79,14 @@
         }
 
         {
-          event = [ "TextYankPost" ];
-          desc = "Flash yanked region";
+          event = [
+            "TextPutPost"
+            "TextYankPost"
+          ];
+          desc = "Flash yanked or put region";
           callback = mkLuaInline ''
             function()
-                vim.hl.on_yank({ timeout = 150 })
+                vim.hl.hl_op()
             end
           '';
         }
