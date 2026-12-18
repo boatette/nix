@@ -10,22 +10,30 @@
         hf-repo = "mradermacher/Qwen3.5-4B-heretic-i1-GGUF:Q4_K_M";
         # the i1 repos carry no projector; the static one's sees pictures, for petal's chat
         mmproj-url = "https://huggingface.co/mradermacher/Qwen3.5-4B-heretic-GGUF/resolve/main/Qwen3.5-4B-heretic.mmproj-Q8_0.gguf";
-        c = 32768;
+        # a q8_0 cache at 64k pushes 8 layers off the card and halves generation; q4_0 keeps 30 of 35 tok/s
+        c = 65536;
+        cache-type-k = "q4_0";
+        cache-type-v = "q4_0";
       };
       # 26b moe with 4b active, experts stream from ram
       "gemma4-26b" = {
         hf-repo = "mradermacher/gemma-4-26B-A4B-it-heretic-i1-GGUF:IQ3_M";
         # heretic only changes the language weights, so the base model's projector fits
         mmproj-url = "https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/resolve/main/mmproj-gemma-4-26B-A4B-it-Q8_0.gguf";
-        c = 16384;
+        # 64k costs nothing over 16k; at 100k it recalled 9 of 16 facts with either cache, so no further
+        c = 65536;
       };
-      # 35b moe with 3b active, 18-19 tok/s; its 20b n-gram table stays on the ssd and is read as needed
+      # 35b moe with 3b active, 15-16 tok/s; its 20b n-gram table stays on the ssd and is read as needed
       "qwen4-35b" = {
         # openuncensored's abliteration, 2 refusals in 100 with mmlu kept; at 3 bits it outgrows the 12G cap
         hf-repo = "bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF:IQ2_M";
         # the abliteration leaves the vision tower byte for byte qwen's, so the base model's projector fits
         mmproj-url = "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-Q8_0.gguf";
-        c = 32768;
+        # a q8_0 cache at 128k moves 16 layers to the cpu (10 tok/s); q4_0 keeps 37 on the card for 15.5, and
+        # recalled 31 of 32 facts at 100k against q8_0's 30 (19 dec 2026)
+        c = 131072;
+        cache-type-k = "q4_0";
+        cache-type-v = "q4_0";
 
         # qwen's sampling for thinking; the penalty and budget keep a 2-bit quant from thinking in circles
         min-p = 0;
@@ -41,7 +49,8 @@
       "inkling2-mini" = {
         hf-repo = "mradermacher/Inkling-2-Mini-Uncensored-i1-GGUF:IQ3_M";
         mmproj-url = "https://huggingface.co/mradermacher/Inkling-2-Mini-Uncensored-GGUF/resolve/main/Inkling-2-Mini-Uncensored.mmproj-Q8_0.gguf";
-        c = 32768;
+        # 64k is as fast as 32k, but it reads prompts at 40 tok/s, so a full window takes 25 minutes
+        c = 65536;
         # FIX: op offload keeps a gpu copy of every looped layer's experts (6 GB, llama.cpp#32910); drop with #33256
         no-op-offload = true;
       };
