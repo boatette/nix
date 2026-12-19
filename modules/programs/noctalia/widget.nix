@@ -37,6 +37,7 @@
       tray = {
         detached_panel = true;
         drawer = false;
+        glyph_position = "after";
         peek = true;
       };
 
