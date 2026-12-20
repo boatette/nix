@@ -26,6 +26,7 @@
             id: model:
             let
               qwen = lib.hasPrefix "qwen" id;
+              qwen4 = lib.hasPrefix "qwen4" id;
             in
             {
               inherit id;
@@ -43,7 +44,31 @@
                 # inkling's template takes reasoning_effort, qwen's takes enable_thinking
                 supportsReasoningEffort = !qwen;
               }
-              // lib.optionalAttrs qwen { thinkingFormat = "qwen-chat-template"; };
+              // (
+                if qwen4 then
+                  {
+                    # qwen4's also takes an effort, so pi's thinking level reaches it
+                    thinkingFormat = "chat-template";
+                    chatTemplateKwargs = {
+                      enable_thinking."$var" = "thinking.enabled";
+                      preserve_thinking = true;
+                      reasoning_effort = {
+                        "$var" = "thinking.effort";
+                        omitWhenOff = true;
+                      };
+                    };
+                  }
+                else
+                  lib.optionalAttrs qwen { thinkingFormat = "qwen-chat-template"; }
+              );
+            }
+            # its template rejects minimal and medium; hidden, pi's default medium rounds up to high
+            // lib.optionalAttrs qwen4 {
+              thinkingLevelMap = {
+                medium = null;
+                minimal = null;
+                xhigh = "xhigh";
+              };
             }
           ) models;
         };
