@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
   flake.modules.homeManager.boatette =
-    { config, osConfig, ... }:
+    { config, ... }:
     let
       inherit (inputs.self.lib) rebuild;
     in
@@ -30,14 +30,6 @@
         };
 
         "rylos/tailnet" = {
-          panel_placement = "floating";
-          panel_position = "auto";
-        };
-
-        "0rgl/localsend-plus" = {
-          alias = osConfig.networking.hostName;
-          luciole_menu = true;
-          panel_open_near_click = true;
           panel_placement = "floating";
           panel_position = "auto";
         };

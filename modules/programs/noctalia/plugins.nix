@@ -2,7 +2,6 @@
   flake.modules.homeManager.boatette.programs.noctalia.settings.plugins.enabled = [
     "noctalia/screen_recorder"
 
-    "0rgl/localsend-plus"
     "dmopp/nixos-updates"
     "knyrps/nix-search"
     "luochen1990/niri-ribbon"
