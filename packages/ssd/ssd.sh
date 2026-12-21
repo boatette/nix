@@ -17,6 +17,8 @@ readonly DIRS=(
   ".spotbye:spotbye-data"
   ".ssh:ssh"
   ".claude:claude"
+  ".gemini:gemini"
+  ".config/antigravity:antigravity"
   ".local/share/qutebrowser:qutebrowser-data"
   ".config/qutebrowser/bookmarks:qutebrowser-bookmarks"
 )
