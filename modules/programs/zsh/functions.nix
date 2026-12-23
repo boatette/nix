@@ -10,6 +10,8 @@
 
         nsh() { nix shell "''${@/#/nixpkgs#}"; }
 
+        nbp() { nix build ".''${1:+#''${1#\#}}" "''${@:2}"; }
+
         nrun() { local pkg="$1"; shift; nix run "nixpkgs#$pkg" -- "$@"; }
 
         npadd() { nix profile add "''${@/#/nixpkgs#}"; }
