@@ -136,7 +136,7 @@
           "Mod+N" = "spawn noctalia msg panel-toggle control-center";
           "Mod+Alt+C" = "spawn noctalia msg panel-toggle clipboard";
           "Mod+Comma" = "spawn noctalia msg settings-toggle";
-          "Mod+I" = "spawn noctalia msg caffeine-toggle";
+          "Mod+I" = "spawn noctalia msg power-cycle";
           "Alt+Tab" = "spawn noctalia msg window-switcher";
 
           "Mod+G" = "overview-toggle";
