@@ -572,11 +572,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798012737,
-        "narHash": "sha256-35vnV/b6jhr/CvKYmCIHU9U4OdMTe+ZKk3tFWugrZtQ=",
+        "lastModified": 1798013412,
+        "narHash": "sha256-dkcq8ZxuveTDxOuISnweRClJzywdsDH+jvvSPjhteHY=",
         "owner": "boatette",
         "repo": "toothless",
-        "rev": "7d4d65692f15230ca61c749b74a59b325c3e1dee",
+        "rev": "d7a27bf206d34a40465e77a076b5d95d060b5406",
         "type": "github"
       },
       "original": {
