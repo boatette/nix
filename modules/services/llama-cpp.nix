@@ -2,27 +2,6 @@
 let
   inherit (inputs.self.constants) username;
   cache = "/home/${username}/ai-models/llm";
-
-  # both quants of it
-  qwen4 = {
-    # the abliterations leave the vision tower byte for byte qwen's, so the base model's projector fits
-    mmproj-url = "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-Q8_0.gguf";
-    # a q8_0 cache at 128k moves 16 layers to the cpu (10 tok/s); q4_0 keeps 37 on the card for 15.5, and
-    # recalled 31 of 32 facts at 100k against q8_0's 30 (19 dec 2026)
-    c = 131072;
-    cache-type-k = "q4_0";
-    cache-type-v = "q4_0";
-
-    # qwen's sampling for thinking; the penalty and budget keep a low-bit quant from thinking in circles
-    min-p = 0;
-    presence-penalty = 1.5;
-    reasoning-budget = 4096;
-    temp = 1.0;
-    top-k = 20;
-    # no mtp drafting: ggml-org's q8_0 mtp sidecar (spec-type = draft-mtp) took it from 14.7 to 4.5 tok/s on
-    # 13 dec 2026, 25-74% of drafts accepted; checking drafted tokens reads more experts from ram, and the
-    # draft's vram pushes layers off the card
-  };
 in
 {
   flake.lib.llm = {
@@ -48,17 +27,29 @@ in
         # 64k costs nothing over 16k; at 100k it recalled 9 of 16 facts with either cache, so no further
         c = 65536;
       };
-      # 35b moe with 3b active, 15-16 tok/s; its 20b n-gram table stays on the ssd and is read as needed
-      "qwen4-35b" = qwen4 // {
-        # openuncensored's abliteration, 2 refusals in 100 with mmlu kept
-        hf-repo = "bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF:IQ2_M";
-      };
-      # gsq-rco's 3 bits score 60 on hf's local llm leaderboard, where 2-bit quants the size of the one above get
-      # 44-58; it generates as fast, but reads prompts at 71 tok/s against 98 (23 dec 2026)
-      "qwen4-35b-q3" = qwen4 // {
+      # 35b moe with 3b active, 13-14 tok/s; its 20b n-gram table stays on the ssd and is read as needed. gsq-rco's
+      # 3 bits score 60 on hf's local llm leaderboard, where 2-bit quants get 44-58 and generate no faster (23 dec 2026)
+      "qwen4-35b" = {
         # SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF, downloaded by hand: hf-repo can't fetch its 00002, which is
         # ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf from ISTA-DASLab's repo, renamed
         model = "${cache}/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf";
+        # the abliteration leaves the vision tower byte for byte qwen's, so the base model's projector fits
+        mmproj-url = "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-Q8_0.gguf";
+        # a q8_0 cache at 128k moves 16 layers to the cpu (10 tok/s); q4_0 keeps 37 on the card for 15.5, and
+        # recalled 31 of 32 facts at 100k against q8_0's 30 (19 dec 2026)
+        c = 131072;
+        cache-type-k = "q4_0";
+        cache-type-v = "q4_0";
+
+        # qwen's sampling for thinking; the penalty and budget keep a low-bit quant from thinking in circles
+        min-p = 0;
+        presence-penalty = 1.5;
+        reasoning-budget = 4096;
+        temp = 1.0;
+        top-k = 20;
+        # no mtp drafting: ggml-org's q8_0 mtp sidecar (spec-type = draft-mtp) took it from 14.7 to 4.5 tok/s on
+        # 13 dec 2026, 25-74% of drafts accepted; checking drafted tokens reads more experts from ram, and the
+        # draft's vram pushes layers off the card
       };
       # 26b looped moe, 5.4b active a token, stronger on paper but 5-6 tok/s here; abliterated, with its mmlu kept
       "inkling2-mini" = {
