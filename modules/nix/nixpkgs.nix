@@ -32,6 +32,17 @@
             ];
           })
 
+          # FIX: mcp 2.3.0 stores an issuer with registered clients, which fastmcp 3.4.7's storage test doesn't expect
+          (_final: prev: {
+            pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+              (_pyfinal: pyprev: {
+                fastmcp = pyprev.fastmcp.overridePythonAttrs (old: {
+                  disabledTests = old.disabledTests ++ [ "test_storage_data_structure" ];
+                });
+              })
+            ];
+          })
+
           # fhs envs bundle all 230M of glibc's locales as a fallback for the host's LOCALE_ARCHIVE;
           # this is the same archive the system builds from i18n.supportedLocales
           (final: prev: {
