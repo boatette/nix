@@ -19,6 +19,19 @@
             });
           })
 
+          # FIX: pyotp 2.12.5 rejects secrets under 80 bits, and pykeepass' test database has a shorter one
+          (_final: prev: {
+            pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+              (_pyfinal: pyprev: {
+                pykeepass = pyprev.pykeepass.overridePythonAttrs {
+                  nativeCheckInputs = [ pyprev.pytestCheckHook ];
+                  enabledTestPaths = [ "tests/tests.py" ];
+                  disabledTests = [ "test_find_entries_by_otp" ];
+                };
+              })
+            ];
+          })
+
           # fhs envs bundle all 230M of glibc's locales as a fallback for the host's LOCALE_ARCHIVE;
           # this is the same archive the system builds from i18n.supportedLocales
           (final: prev: {
