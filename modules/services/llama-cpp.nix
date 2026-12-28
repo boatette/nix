@@ -55,10 +55,10 @@ in
       "inkling2-mini" = {
         hf-repo = "mradermacher/Inkling-2-Mini-Uncensored-i1-GGUF:IQ3_M";
         mmproj-url = "https://huggingface.co/mradermacher/Inkling-2-Mini-Uncensored-GGUF/resolve/main/Inkling-2-Mini-Uncensored.mmproj-Q8_0.gguf";
-        # 64k is as fast as 32k, but it reads prompts at 40 tok/s, so a full window takes 25 minutes
+        # 64k is as fast as 32k
         c = 65536;
-        # FIX: op offload keeps a gpu copy of every looped layer's experts (6 GB, llama.cpp#32910); drop with #33256
-        no-op-offload = true;
+        # reads a 5.7k prompt at 145 tok/s against 58 at 256; 2048 reads at 170 but halves generation (28 dec 2026)
+        ubatch-size = 1024;
       };
     };
   };
