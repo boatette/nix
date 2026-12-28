@@ -76,6 +76,8 @@
         settings = {
           defaultModel = "qwen4-35b";
           defaultProvider = "llama.cpp";
+          # a string, not a path, so petal's edits apply without a rebuild; with the ssd off, pi only warns
+          extensions = [ "/mnt/storage/ai/pi/petal.ts" ];
         };
       };
 
