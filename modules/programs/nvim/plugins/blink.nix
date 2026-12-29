@@ -4,8 +4,6 @@
 
     setupOpts = {
       completion = {
-        ghost_text.enabled = true;
-
         menu.draw.columns = [
           [ "source_name" ]
           [ "kind_icon" ]
