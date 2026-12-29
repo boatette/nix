@@ -173,6 +173,7 @@ neovim is one nvf build, `packages.nvim`, from `flake.modules.nvf.nvim` in `modu
 - `modules/programs/nvim/runtime/` (Lua under `lua/config/`, snippets under `snippets/`) is on the runtime path.
 - Each keymap lives in the file of the plugin it needs and is built with `inputs.self.lib.nvim.{cmd,lua,mod}`.
 - Pickers, LSP navigation, diagnostics lists and undo history are all snacks.
+- AI is `runtime/lua/config/ai.lua`, on `<leader>i`: it runs the `claude` CLI with read-only tools, applies edits itself and shows them as a diff to keep or reject, and puts searches and reviews in the quickfix list. No chat window, agent terminal or completion as you type.
 - Only the tools for editing this config are bundled: nixd, lua-language-server, bash and JSON servers, nixfmt, stylua, shfmt, prettierd, taplo, statix, deadnix and markdownlint. Toolchain servers, formatters, linters and debug adapters (clangd, gopls, pyright, ruff, rust-analyzer, zls, lldb-dap, debugpy, ...) come from each project's devshell through direnv: nvim starts them by name and skips any that isn't on `PATH`. A new project's flake puts them in its `devShells.default`.
 - `jk` and `kj` leave insert mode, through better-escape.nvim.
 

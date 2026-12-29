@@ -12,6 +12,7 @@
           "<leader>d" = "+Debug";
           "<leader>f" = "+Find";
           "<leader>g" = "+Git";
+          "<leader>i" = "+AI";
           "<leader>m" = "+Markdown";
           "<leader>n" = "+NixOS";
           "<leader>o" = "+Open";
