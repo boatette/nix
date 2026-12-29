@@ -3,6 +3,8 @@ local M = {}
 local model = "sonnet"
 -- lines of the buffer sent either side of a selection; claude reads the rest of the project itself
 local context_lines = 500
+-- the most lines a fix may rewrite, and the least it gets either side of the problem
+local fix_lines, fix_margin = 40, 5
 
 local ranges = vim.api.nvim_create_namespace("config.ai.ranges")
 local diffs = vim.api.nvim_create_namespace("config.ai.diffs")
@@ -17,6 +19,10 @@ end
 
 local function project_root(buf)
     return vim.fs.root(buf, ".git") or vim.fn.getcwd()
+end
+
+local function git(root, ...)
+    return vim.system({ "git", ... }, { cwd = root, text = true }):wait()
 end
 
 local function decode(out)
@@ -238,6 +244,53 @@ function M.edit()
     return "g@"
 end
 
+-- the largest syntax node around the lines that is still short enough to rewrite, and never less than the margin
+local function enclosing(buf, first, last)
+    local from, to = first - fix_margin, last + fix_margin
+    local parser = vim.treesitter.get_parser(buf, nil, { error = false })
+    if parser then
+        parser:parse()
+        local text = vim.api.nvim_buf_get_lines(buf, first, last + 1, true)
+        local node = parser:named_node_for_range({ first, #text[1]:match("^%s*"), last, #text[#text] })
+        while node do
+            local start_row, _, end_row, end_col = node:range()
+            end_row = end_col == 0 and end_row - 1 or end_row
+            if end_row - start_row >= fix_lines then
+                break
+            end
+            from, to = math.min(from, start_row), math.max(to, end_row)
+            node = node:parent()
+        end
+    end
+    return math.max(from, 0), math.min(to, vim.api.nvim_buf_line_count(buf) - 1)
+end
+
+function M.fix()
+    local buf = vim.api.nvim_get_current_buf()
+    if not vim.bo[buf].modifiable then
+        return notify("This buffer can't be changed", vim.log.levels.WARN)
+    end
+    local row = vim.api.nvim_win_get_cursor(0)[1] - 1
+    local found = vim.diagnostic.get(buf, { lnum = row })
+    if #found == 0 then
+        return notify("No diagnostic on this line")
+    end
+
+    local first, last = enclosing(buf, row, row)
+    local problems = vim.tbl_map(function(d)
+        -- rustc's own report, which shows the types and suggestions its one-line message leaves out
+        local report = vim.tbl_get(d, "user_data", "lsp", "data", "rendered") or d.message
+        return ("line %d of the selection: %s"):format(row - first + 1, report)
+    end, found)
+    edit(
+        buf,
+        first,
+        last,
+        "Fix the cause of this and leave everything else as it is, other diagnostics included:\n"
+            .. table.concat(problems, "\n")
+    )
+end
+
 -- the edit under the cursor, or the buffer's only one
 local function take_review()
     local buf = vim.api.nvim_get_current_buf()
@@ -301,7 +354,8 @@ local function locate(root, title, prompt)
         for _, loc in ipairs(res.structured_output.locations) do
             local path = vim.startswith(loc.file, "/") and loc.file or vim.fs.joinpath(root, loc.file)
             if vim.uv.fs_stat(path) then
-                table.insert(items, { filename = path, lnum = loc.line, text = loc.note })
+                -- typed, so expanding the list shows the code with the note beside it
+                table.insert(items, { filename = path, lnum = loc.line, text = loc.note, type = "I" })
             end
         end
         if #items == 0 then
@@ -323,14 +377,11 @@ end
 
 function M.review()
     local root = project_root(0)
-    local function git(...)
-        return vim.system({ "git", ... }, { cwd = root, text = true }):wait()
-    end
-    local diff = git("diff", "--no-ext-diff", "--no-color", "HEAD")
+    local diff = git(root, "diff", "--no-ext-diff", "--no-color", "HEAD")
     if diff.code ~= 0 then
         return notify(vim.trim(diff.stderr), vim.log.levels.ERROR)
     end
-    local untracked = git("ls-files", "--others", "--exclude-standard").stdout
+    local untracked = git(root, "ls-files", "--others", "--exclude-standard").stdout
     if diff.stdout == "" and untracked == "" then
         return notify("No changes to review")
     end
@@ -346,6 +397,62 @@ function M.review()
             "<untracked_files>\n" .. untracked .. "</untracked_files>",
         }, "\n")
     )
+end
+
+-- the message being written, without git's comments below it
+local function commit_draft(buf)
+    local comment = vim.bo[buf].commentstring:match("^%S+") or "#"
+    local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, true)
+    for i, line in ipairs(lines) do
+        if vim.startswith(line, comment) then
+            return vim.list_slice(lines, 1, i - 1)
+        end
+    end
+    return lines
+end
+
+function M.commit()
+    local buf = vim.api.nvim_get_current_buf()
+    -- git starts its editor at the top of the work tree, and COMMIT_EDITMSG can be outside it
+    local root = vim.fn.getcwd()
+    local stat = git(root, "diff", "--cached", "--no-ext-diff", "--no-color", "--stat")
+    if stat.code ~= 0 then
+        return notify(vim.trim(stat.stderr), vim.log.levels.ERROR)
+    end
+    if stat.stdout == "" then
+        return notify("Nothing is staged")
+    end
+    local lock_files = { ":(exclude,glob)**/*.lock", ":(exclude,glob)**/*-lock.*" }
+    local diff = git(root, "diff", "--cached", "--no-ext-diff", "--no-color", "--", ".", unpack(lock_files))
+    local recent = git(root, "log", "-20", "--format=%s").stdout
+    local draft = commit_draft(buf)
+
+    notify("Writing the message...")
+    local prompt = table.concat({
+        "Write the commit message for the staged changes below. Follow the project's own rules for commit messages",
+        "where its CLAUDE.md has them, and the style of its recent subjects where it doesn't. If the user has started",
+        "a draft, finish what they mean. Return the message alone, without trailers or code fences.",
+        "",
+        "<recent_subjects>\n" .. recent .. "</recent_subjects>",
+        "<draft>\n" .. vim.trim(table.concat(draft, "\n")) .. "\n</draft>",
+        "<files>\n" .. stat.stdout .. "</files>",
+        "<diff>\n" .. diff.stdout .. "</diff>",
+    }, "\n")
+    local schema = {
+        type = "object",
+        properties = { message = { type = "string" } },
+        required = { "message" },
+    }
+    request(root, prompt, schema, function(res)
+        if not (res and res.structured_output and vim.api.nvim_buf_is_loaded(buf)) then
+            return
+        end
+        local message = vim.split(vim.trim(res.structured_output.message), "\n")
+        table.insert(message, "")
+        -- above whatever was typed in the meantime, rather than over it
+        local replaced = vim.deep_equal(commit_draft(buf), draft) and #draft or 0
+        vim.api.nvim_buf_set_lines(buf, 0, replaced, true, message)
+    end)
 end
 
 function M.answer()

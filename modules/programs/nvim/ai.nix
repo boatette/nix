@@ -34,6 +34,19 @@
             end
           '';
         }
+
+        {
+          event = [ "FileType" ];
+          pattern = [ "gitcommit" ];
+          desc = "Write the commit message with Claude";
+          callback = mkLuaInline ''
+            function(ev)
+                vim.keymap.set("n", "<leader>ic", function()
+                    require("config.ai").commit()
+                end, { buf = ev.buf, desc = "Write commit message" })
+            end
+          '';
+        }
       ];
 
       vim.keymaps = [
@@ -47,6 +60,7 @@
             expr = true;
           }
         )
+        (ai "n" "<leader>if" "fix()" "Fix this diagnostic")
         (ai "n" "<leader>iy" "accept()" "Keep edit")
         (ai "n" "<leader>in" "reject()" "Reject edit")
 
