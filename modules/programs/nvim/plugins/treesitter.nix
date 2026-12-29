@@ -2,6 +2,32 @@
 {
   flake.modules.nvf.nvim =
     { pkgs, ... }:
+    let
+      inherit (inputs.self.lib.nvim) cmd lua mod;
+
+      toFunction =
+        key: fn: desc:
+        lua
+          [
+            "n"
+            "o"
+            "x"
+          ]
+          key
+          /* lua */ ''
+            function()
+                -- the plugin errors in a buffer without a parser
+                if vim.treesitter.get_parser(0, nil, { error = false }) then
+                    require("nvim-treesitter-textobjects.move").${fn}("@function.outer")
+                end
+            end
+          ''
+          desc;
+
+      swapArgument =
+        key: fn: desc:
+        mod "n" key "nvim-treesitter-textobjects.swap" ''${fn}("@parameter.inner")'' desc;
+    in
     {
       vim = {
         treesitter = {
@@ -53,6 +79,9 @@
             };
           };
 
+          # its queries also define mini.ai's F, c and o
+          textobjects.enable = true;
+
           queries = [
             {
               type = "injections";
@@ -91,7 +120,13 @@
         };
 
         keymaps = [
-          (inputs.self.lib.nvim.cmd "n" "<leader>ut" "<cmd>TSContext toggle<cr>" "Toggle code context")
+          (cmd "n" "<leader>ut" "<cmd>TSContext toggle<cr>" "Toggle code context")
+
+          (toFunction "]f" "goto_next_start" "Next function")
+          (toFunction "[f" "goto_previous_start" "Prev function")
+
+          (swapArgument "<leader>cn" "swap_next" "Swap argument with next")
+          (swapArgument "<leader>cp" "swap_previous" "Swap argument with previous")
         ];
       };
     };

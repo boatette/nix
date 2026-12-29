@@ -17,8 +17,6 @@
           open_for_directories = true;
           open_multiple_tabs = true;
 
-          keymaps.replace_in_directory = false;
-
           integrations = {
             grep_in_directory = "snacks.picker";
             grep_in_selected_files = "snacks.picker";

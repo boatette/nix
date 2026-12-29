@@ -4,14 +4,50 @@
     { lib, ... }:
     let
       inherit (lib.generators) mkLuaInline;
+      inherit (lib.nvim.lua) toLuaObject;
+      inherit (inputs.self.lib.nvim) mod;
+
+      node =
+        kinds:
+        let
+          captures = part: map (kind: "@${kind}.${part}") kinds;
+        in
+        mkLuaInline ''require("mini.ai").gen_spec.treesitter(${
+          toLuaObject {
+            a = captures "outer";
+            i = captures "inner";
+          }
+        })'';
     in
     {
       vim = {
         mini = {
-          ai.enable = true;
           diff.enable = true;
           icons.enable = true;
           splitjoin.enable = true;
+
+          ai = {
+            enable = true;
+
+            setupOpts = {
+              # n and l alone would take over nvim's own: an and in grow and shrink the selection, al is the buffer
+              mappings = {
+                around_next = "aN";
+                inside_next = "iN";
+                around_last = "aL";
+                inside_last = "iL";
+              };
+
+              custom_textobjects = {
+                F = node [ "function" ];
+                c = node [ "class" ];
+                o = node [
+                  "conditional"
+                  "loop"
+                ];
+              };
+            };
+          };
 
           hipatterns = {
             enable = true;
@@ -106,7 +142,10 @@
           }
         ];
 
-        keymaps = [ (inputs.self.lib.nvim.mod "n" "gS" "mini.splitjoin" "toggle()" "Split/join") ];
+        keymaps = [
+          (mod "n" "gS" "mini.splitjoin" "toggle()" "Split/join")
+          (mod "n" "<leader>gi" "mini.diff" "toggle_overlay()" "Toggle inline diff")
+        ];
       };
     };
 }
