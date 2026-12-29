@@ -173,9 +173,11 @@ neovim is one nvf build, `packages.nvim`, from `flake.modules.nvf.nvim` in `modu
 - `modules/programs/nvim/runtime/` (Lua under `lua/config/`, snippets under `snippets/`) is on the runtime path.
 - Each keymap lives in the file of the plugin it needs and is built with `inputs.self.lib.nvim.{cmd,lua,mod}`.
 - Pickers, LSP navigation, diagnostics lists and undo history are all snacks.
-- AI is `runtime/lua/config/ai.lua`, on `<leader>i`: it runs the `claude` CLI with read-only tools, applies edits itself and shows them as a diff to keep or reject, and puts searches and reviews in the quickfix list. No chat window or agent terminal.
+- AI is `runtime/lua/config/ai.lua`, on `<leader>i`: it runs the `claude` CLI with read-only tools, applies edits itself and shows them as a diff to keep or reject, and puts searches and reviews in the quickfix list. `<leader>if` fixes the diagnostic on the line through the same diff, and `<leader>ic` drafts the message in a commit buffer. No chat window or agent terminal.
 - Completion as you type is `runtime/lua/config/complete.lua`: an in-process language server for nvim's own inline completion, answered by one `claude` process kept running. Ghost text is always Claude's, so blink's stays off and its menu is only the language servers', paths, snippets and buffer words.
 - Only the tools for editing this config are bundled: nixd, lua-language-server, bash and JSON servers, nixfmt, stylua, shfmt, prettierd, taplo, statix, deadnix and markdownlint. Toolchain servers, formatters, linters and debug adapters (clangd, gopls, pyright, ruff, rust-analyzer, zls, lldb-dap, debugpy, ...) come from each project's devshell through direnv: nvim starts them by name and skips any that isn't on `PATH`. A new project's flake puts them in its `devShells.default`.
+- `runtime/lua/config/direnv.lua` follows direnv from inside nvim: entering another project, or saving its `.envrc`, `flake.nix` or `flake.lock`, loads its environment in the background and starts the language servers that brings. It only loads projects already allowed with `direnv allow`, and leaves running servers alone.
+- Tasks on `<leader>o` are overseer's, and their errors go to the quickfix list. A template for a tool it doesn't know goes in `runtime/lua/overseer/template/`, as zig's and nix's do.
 - `jk` and `kj` leave insert mode, through better-escape.nvim.
 
 ## Git
