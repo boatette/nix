@@ -49,33 +49,14 @@ function M.on_attach(ev)
         )
     end
 
+    -- per buffer, as the rust and python ftplugins map these too
     if client:supports_method("textDocument/documentHighlight") then
-        local group = vim.api.nvim_create_augroup("DocumentHighlight" .. buf, { clear = true })
-        vim.api.nvim_create_autocmd("CursorHold", {
-            buf = buf,
-            group = group,
-            callback = vim.lsp.buf.document_highlight,
-            desc = "Highlight symbol under cursor",
-        })
-        vim.api.nvim_create_autocmd("CursorMoved", {
-            buf = buf,
-            group = group,
-            callback = vim.lsp.buf.clear_references,
-            desc = "Clear highlight on cursor move",
-        })
-    end
-end
-
--- drops the symbol highlight once no client left on the buffer can provide it
-function M.on_detach(ev)
-    local buf = ev.buf
-    for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
-        if client.id ~= ev.data.client_id and client:supports_method("textDocument/documentHighlight") then
-            return
+        for key, step in pairs({ ["]]"] = 1, ["[["] = -1 }) do
+            vim.keymap.set("n", key, function()
+                require("snacks").words.jump(step * vim.v.count1, true)
+            end, { buf = buf, desc = step > 0 and "Next use of symbol" or "Prev use of symbol" })
         end
     end
-    pcall(vim.api.nvim_del_augroup_by_name, "DocumentHighlight" .. buf)
-    vim.lsp.util.buf_clear_references(buf)
 end
 
 return M

@@ -24,6 +24,9 @@
             bigfile.size = 1024 * 1024;
             quickfile = { };
 
+            scope = { };
+            words.modes = [ "n" ];
+
             indent.animate.enabled = false;
             terminal.win.position = "bottom";
 
@@ -98,6 +101,7 @@
           (snack "n" "<leader>sg" "picker.grep()" "Live grep")
           (snack "n" "<leader>sG" "picker.git_grep()" "Live grep (git files)")
           (snack [ "n" "x" ] "<leader>sw" "picker.grep_word()" "Grep word under cursor")
+          (snack "n" "<leader>sR" "picker.resume()" "Reopen last picker")
           (snack "n" "<leader>fb" "picker.buffers()" "Buffers")
           (snack "n" "<leader>sh" "picker.help()" "Help tags")
           (snack "n" "<leader>sk" "picker.keymaps()" "Keymaps")
@@ -125,6 +129,7 @@
 
           (snack "n" "<leader>gc" "picker.git_log()" "Git log")
           (snack "n" "<leader>gF" "picker.git_status()" "Git status")
+          (snack "n" "<leader>gb" "git.blame_line()" "Blame line")
           (snack "n" "<leader>go" "gitbrowse()" "Git browse (open in browser)")
           (snack "n" "<leader>gg" "lazygit()" "Lazygit")
           (snack "n" "<leader>gl" "lazygit.log()" "Lazygit log")

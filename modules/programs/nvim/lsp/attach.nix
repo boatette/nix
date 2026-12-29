@@ -25,8 +25,6 @@
         };
 
         keymaps = [
-          (lua "n" "<leader>ca" "vim.lsp.buf.code_action" "Code action")
-          (lua "n" "<leader>cr" "vim.lsp.buf.rename" "Rename symbol")
           (codeAction "<leader>co" "source.organizeImports" "Organise imports")
           (codeAction "<leader>cq" "quickfix" "Quick fix")
           (lua "n" "<leader>cl" "vim.lsp.codelens.run" "Run code lens")
@@ -45,11 +43,6 @@
             event = [ "LspAttach" ];
             desc = "LSP on-attach configuration";
             callback = mkLuaInline ''require("config.attach").on_attach'';
-          }
-          {
-            event = [ "LspDetach" ];
-            desc = "LSP on-detach cleanup";
-            callback = mkLuaInline ''require("config.attach").on_detach'';
           }
         ];
       };
