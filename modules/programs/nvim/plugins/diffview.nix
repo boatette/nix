@@ -28,6 +28,7 @@
             end
           '' "Diffview (merge tool in a conflict)")
           (cmd "n" "<leader>gh" "<cmd>DiffviewFileHistory %<cr>" "File history")
+          (cmd "x" "<leader>gh" ":DiffviewFileHistory<cr>" "History of these lines")
           (cmd "n" "<leader>gH" "<cmd>DiffviewFileHistory<cr>" "Repo history")
         ];
       };
