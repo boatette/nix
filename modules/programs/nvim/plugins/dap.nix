@@ -55,7 +55,9 @@
         }
       ];
 
-      dapMap = key: expr: inputs.self.lib.nvim.mod "n" key "dap" expr;
+      inherit (inputs.self.lib.nvim) mod;
+
+      dapMap = key: mod "n" key "dap";
     in
     {
       vim = {
@@ -69,10 +71,13 @@
 
           # every adapter comes from the project's devshell, as the toolchain it debugs does
           adapters = {
-            lldb = lib.mkForce {
-              type = "executable";
-              command = "lldb-dap";
-            };
+            # by full path: it starts itself again to debug in a terminal, as rustaceanvim asks it to
+            lldb = lib.mkForce (mkLuaInline /* lua */ ''
+              function(cb)
+                  local path = vim.fn.exepath("lldb-dap")
+                  cb({ type = "executable", command = path ~= "" and path or "lldb-dap" })
+              end
+            '');
 
             # nvf's, starting debugpy from the devshell's python
             debugpy = lib.mkForce (mkLuaInline /* lua */ ''
@@ -143,7 +148,13 @@
           package = pkgs.vimPlugins.nvim-dap-view;
           setupModule = "dap-view";
 
-          keys = [ (inputs.self.lib.nvim.mod "n" "<leader>dv" "dap-view" "toggle()" "Toggle DAP view") ];
+          # each variable's value next to it while stopped
+          setupOpts.virtual_text.enabled = true;
+
+          keys = [
+            (mod "n" "<leader>dv" "dap-view" "toggle()" "Toggle DAP view")
+            (mod [ "n" "x" ] "<leader>de" "dap-view" "hover()" "Evaluate expression")
+          ];
         };
 
         luaConfigRC.dap-view = entryAfter [ "pluginConfigs" ] ''
@@ -166,6 +177,7 @@
           (dapMap "<leader>db" "toggle_breakpoint()" "Toggle breakpoint")
           (dapMap "<leader>dB" ''set_breakpoint(vim.fn.input("Condition: "))'' "Conditional breakpoint")
           (dapMap "<leader>dc" "continue()" "Continue")
+          (dapMap "<leader>dC" "run_to_cursor()" "Run to cursor")
           (dapMap "<leader>dn" "step_over()" "Step over")
           (dapMap "<leader>di" "step_into()" "Step into")
           (dapMap "<leader>do" "step_out()" "Step out")
