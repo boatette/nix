@@ -50,6 +50,14 @@
           ];
           pumheight = 10;
 
+          # a restored session is its files and splits: no empty windows, folds or terminals
+          sessionoptions = [
+            "buffers"
+            "curdir"
+            "tabpages"
+            "winsize"
+          ];
+
           undofile = true;
           confirm = true;
 
