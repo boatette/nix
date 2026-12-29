@@ -15,7 +15,7 @@
           "<leader>i" = "+AI";
           "<leader>m" = "+Markdown";
           "<leader>n" = "+NixOS";
-          "<leader>o" = "+Open";
+          "<leader>o" = "+Open/Run";
           "<leader>r" = "+Rust";
           "<leader>s" = "+Search";
           "<leader>t" = "+Test";
