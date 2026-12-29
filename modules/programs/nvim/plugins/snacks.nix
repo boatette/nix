@@ -92,9 +92,11 @@
         keymaps = [
           (snack "n" "<leader><space>" "picker.smart()" "Smart find (files/recent)")
           (snack "n" "<leader>ff" "picker.files()" "Find files")
+          (snack "n" "<leader>fg" "picker.git_files()" "Find git files")
           (snack "n" "<leader>fr" "picker.recent()" "Recent files")
           (snack "n" "<leader>fR" "picker.recent({ filter = { cwd = true } })" "Recent files (cwd)")
           (snack "n" "<leader>sg" "picker.grep()" "Live grep")
+          (snack "n" "<leader>sG" "picker.git_grep()" "Live grep (git files)")
           (snack [ "n" "x" ] "<leader>sw" "picker.grep_word()" "Grep word under cursor")
           (snack "n" "<leader>fb" "picker.buffers()" "Buffers")
           (snack "n" "<leader>sh" "picker.help()" "Help tags")
