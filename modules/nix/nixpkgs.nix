@@ -19,19 +19,6 @@
             });
           })
 
-          # FIX: pyotp 2.12.5 rejects secrets under 80 bits, and pykeepass' test database has a shorter one
-          (_final: prev: {
-            pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
-              (_pyfinal: pyprev: {
-                pykeepass = pyprev.pykeepass.overridePythonAttrs {
-                  nativeCheckInputs = [ pyprev.pytestCheckHook ];
-                  enabledTestPaths = [ "tests/tests.py" ];
-                  disabledTests = [ "test_find_entries_by_otp" ];
-                };
-              })
-            ];
-          })
-
           # FIX: mcp 2.3.0 stores an issuer with registered clients, which fastmcp 3.4.7's storage test doesn't expect
           (_final: prev: {
             pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
