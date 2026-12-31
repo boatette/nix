@@ -14,7 +14,7 @@
       inherit (inputs.self.constants) monitors;
 
       # gamescope runs games at the primary monitor's mode
-      mode = builtins.match "([0-9]+)x([0-9]+)@([0-9]+)" monitors.modes.${monitors.primary};
+      mode = builtins.match "([0-9]+)x([0-9]+)@([0-9]+).*" monitors.modes.${monitors.primary};
 
       offload = [
         (lib.getExe pkgs.gamemode)

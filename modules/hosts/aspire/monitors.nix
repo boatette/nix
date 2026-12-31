@@ -4,9 +4,10 @@
     primary = "eDP-1";
     arm = "HDMI-A-1";
 
+    # to the millihertz, as niri falls back to another mode unless the rate matches
     modes = {
-      "eDP-1" = "1920x1080@144";
-      "HDMI-A-1" = "1920x1080@75.000";
+      "eDP-1" = "1920x1080@144.149";
+      "HDMI-A-1" = "1920x1080@74.973";
     };
 
     # the arm's two positions as wlr-randr reports them, with nothing at negative coordinates, where
