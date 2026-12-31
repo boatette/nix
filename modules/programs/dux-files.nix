@@ -18,7 +18,10 @@
       home.mergedJson."${config.xdg.configHome}/dfiles/ui-settings.json" =
         inputs.self.lib.duxAppStyle
         // {
+          closeBehavior = "quit";
+          defaultView = "grid";
           showHidden = true;
+          startupFolder = "home";
           vimKeys = true;
         };
     };
