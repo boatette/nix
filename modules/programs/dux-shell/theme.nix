@@ -68,6 +68,7 @@
         foregroundLayerTransparency = 0;
         blurLayerOutlineOpacity = 0.6;
         controlCenterTileColorMode = "primaryContainer";
+        widgetBackgroundColor = "s";
 
         density = "compact";
 

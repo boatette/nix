@@ -54,20 +54,11 @@ in
       ];
 
       rightWidgets = [
+        # alone in the drawer, so only its arrow is on the bar
         {
-          id = "sysmon";
-          metrics = [
-            {
-              device = "cpu";
-              vals = [ "usage" ];
-              on = true;
-            }
-            {
-              device = "memory";
-              vals = [ "used" ];
-              on = true;
-            }
-          ];
+          id = "systemTray";
+          overflowMode = "always";
+          trayAutoOverflow = false;
         }
 
         "screenRecorder"
@@ -77,13 +68,6 @@ in
         "controlCenterButton"
         "onBattery"
         "notificationButton"
-
-        # alone in the drawer, so only its arrow is on the bar
-        {
-          id = "systemTray";
-          overflowMode = "always";
-          trayAutoOverflow = false;
-        }
       ];
     }
   ];

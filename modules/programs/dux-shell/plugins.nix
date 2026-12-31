@@ -23,6 +23,9 @@
       ...
     }:
     {
+      # in the plugin browser
+      programs.dux-shell.session.showThirdPartyPlugins = true;
+
       programs.dux-shell.pluginSettings = {
         dankscale.enabled = true;
 
@@ -34,7 +37,6 @@
         nixosUpdates = {
           enabled = true;
           inherit (inputs.self.constants) flakeDir;
-          notify = false;
           githubTokenFile = "${config.xdg.configHome}/nixos-updates/github-token";
 
           # in a terminal, as nh asks for the sudo password

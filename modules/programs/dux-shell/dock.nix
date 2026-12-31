@@ -7,6 +7,8 @@
 
         iconSize = 40;
         indicatorStyle = "line";
+        groupByApp = true;
+        magnification = true;
 
         borderEnabled = true;
         borderColor = "surfaceText";
