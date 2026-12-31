@@ -181,5 +181,7 @@ in
 
       "Print".screenshot-screen = { };
       "Mod+Shift+S".screenshot = { };
+      "Shift+Print" = dms "screenRecorder toggleRecording";
+      "Alt+Z".spawn = "record-region";
     };
 }
