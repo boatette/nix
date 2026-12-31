@@ -179,6 +179,9 @@ in
       "XF86MonBrightnessDown" = locked (dms "brightness decrement 5 ");
       "Alt+XF86MonBrightnessUp" = locked (dms "brightness increment 1 ");
       "Alt+XF86MonBrightnessDown" = locked (dms "brightness decrement 1 ");
+      # the laptop switches the touchpad itself, so these only show it
+      "XF86TouchpadOn" = dms "niri showTouchpadOsd true";
+      "XF86TouchpadOff" = dms "niri showTouchpadOsd false";
 
       "Print".screenshot-screen = { };
       "Mod+Shift+S".screenshot = { };
