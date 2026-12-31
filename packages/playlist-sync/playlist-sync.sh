@@ -11,6 +11,8 @@ fi
 [[ $# -eq 1 && -d "$1" ]] || usage
 
 root=$(realpath "$1")
+# ~/Music here and the player's root: dux music reads a list's paths from the folder it is in
+parent=${root%/*}
 
 tracks() {
   local track
@@ -20,8 +22,7 @@ tracks() {
     -o -iname '*.opus' -o -iname '*.wav' -o -iname '*.dsf' -o -iname '*.dff' \) |
     LC_ALL=C sort -f |
     while IFS= read -r track; do
-      # relative to the folder above, which is ~/Music here and the player's root
-      printf '%s\n' "${track#"${root%/*}/"}"
+      printf '%s\n' "${track#"$parent/"}"
     done
 }
 
@@ -31,8 +32,8 @@ sync_all() {
     [[ -d "$dir" ]] || continue
     dir=${dir%/}
     name=${dir##*/}
-    list="$root/$name.m3u"
-    tmp="$root/.$name.m3u.tmp"
+    list="$parent/$name.m3u"
+    tmp="$parent/.$name.m3u.tmp"
 
     tracks "$dir" >"$tmp"
 
@@ -54,7 +55,7 @@ if [[ -z "$watch" ]]; then
 fi
 
 # inotifywait's own "Watches established." line triggers the first sync
-inotifywait -m -r -e close_write,create,delete,move --exclude '\.m3u(\.tmp)?$' "$root" 2>&1 |
+inotifywait -m -r -e close_write,create,delete,move "$root" 2>&1 |
   while read -r _; do
     # wait for a burst of changes to settle
     while read -r -t 3 _; do :; done
