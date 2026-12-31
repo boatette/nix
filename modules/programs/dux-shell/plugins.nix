@@ -56,6 +56,13 @@
       programs.dux-shell.session.showThirdPartyPlugins = true;
 
       programs.dux-shell.pluginSettings = {
+        calculator = {
+          enabled = true;
+
+          # answers a sum typed straight into the launcher, without the =
+          noTrigger = true;
+        };
+
         nixPackageRunner = {
           enabled = true;
           terminal = lib.getExe pkgs.foot;
