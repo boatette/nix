@@ -97,6 +97,10 @@ in
     // {
       "Mod+T".spawn = "foot";
       "Mod+W".spawn = "qutebrowser";
+      "Mod+E".spawn = [
+        "dfiles"
+        "open"
+      ];
       "Mod+Alt+E".spawn = [
         "foot"
         "zsh"
