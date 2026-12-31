@@ -12,6 +12,10 @@
       url = "github:nix-community/disko/latest";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    dux-music = {
+      url = "github:duxlabs-dev/dux-music";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     dux-plugin-registry = {
       url = "github:duxlabs-dev/dux-plugin-registry";
       inputs.nixpkgs.follows = "nixpkgs";

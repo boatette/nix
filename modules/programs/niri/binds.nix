@@ -107,6 +107,7 @@ in
         "-ic"
         "y; exec zsh"
       ];
+      "Mod+M".spawn = "dmusic";
       "Ctrl+Shift+Escape".spawn = [
         "foot"
         "-e"
