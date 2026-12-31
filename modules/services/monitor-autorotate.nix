@@ -1,8 +1,4 @@
 { inputs, lib, ... }:
-let
-  # in the runtime dir, so an umbriel restart keeps the arm's profile and a new login starts in the first
-  profileFile = "umbriel-monitor-profile.toml";
-in
 {
   flake-file.inputs.monitor-autorotate = {
     url = "github:boatette/monitor-autorotate";
@@ -11,19 +7,21 @@ in
 
   # turns the monitors between constants.monitors.layouts as the Pico on the arm reports
   flake.modules.nixos.aspire =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     let
-      inherit (inputs.self.lib) umbrielLayout;
-
       profiles = inputs.self.constants.monitors.layouts;
-      layouts = builtins.toJSON profiles;
+
+      # niri keeps both until it restarts, which starts it in landscape again
+      apply = name: layout: ''
+        niri msg output ${name} transform ${layout.transform}
+        niri msg output ${name} position set ${toString layout.position.x} ${toString layout.position.y}
+      '';
 
       rotate = pkgs.writeShellApplication {
-        name = "umbriel-monitor-profile";
-        runtimeInputs = with pkgs; [
-          coreutils
-          jq
-          wlr-randr
+        name = "monitor-profile";
+        runtimeInputs = [
+          config.programs.niri.package
+          pkgs.jq
         ];
         text = ''
           profile=''${1-}
@@ -31,8 +29,11 @@ in
           # the profile after the current one, for turning by hand until the arm reports
           if [ "$profile" = next ]; then
             names=(${lib.escapeShellArgs (lib.attrNames profiles)})
-            current=$(wlr-randr --json | jq -r --argjson layouts ${lib.escapeShellArg layouts} '
-              (map({ key: .name, value: { transform, position } }) | from_entries) as $now
+            current=$(niri msg --json outputs | jq -r --argjson layouts ${lib.escapeShellArg (builtins.toJSON profiles)} '
+              (map_values(.logical | values | {
+                transform: (.transform | ascii_downcase),
+                position: { x, y }
+              })) as $now
               | $layouts | to_entries
               | map(select(.value | to_entries | all(.value == $now[.key])))
               | first.key // ""
@@ -50,7 +51,7 @@ in
           ${lib.concatStrings (
             lib.mapAttrsToList (profile: monitors: ''
               ${profile})
-              layout=${umbrielLayout pkgs profile monitors};;
+              ${lib.concatStrings (lib.mapAttrsToList apply monitors)};;
             '') profiles
           )}
           *)
@@ -58,10 +59,6 @@ in
             exit 1
             ;;
           esac
-
-          # renamed into place, so umbriel never reloads a half-written file
-          install -m 644 "$layout" "$XDG_RUNTIME_DIR/.${profileFile}"
-          mv -f "$XDG_RUNTIME_DIR/.${profileFile}" "$XDG_RUNTIME_DIR/${profileFile}"
         '';
       };
     in
@@ -76,11 +73,9 @@ in
       environment.systemPackages = [ rotate ];
     };
 
-  flake.modules.homeManager.boatette.programs.umbriel.settings = {
-    # read after the start layout's include, so it wins; umbriel reloads when it changes
-    include.optional.files = [ "$XDG_RUNTIME_DIR/${profileFile}" ];
-
-    # TODO: drop once the Pico on the arm is reporting
-    keybinds."Mod+Shift+P" = "spawn umbriel-monitor-profile next";
-  };
+  # TODO: drop once the Pico on the arm is reporting
+  flake.modules.homeManager.boatette.wayland.windowManager.niri.settings.binds."Mod+Shift+P".spawn = [
+    "monitor-profile"
+    "next"
+  ];
 }
