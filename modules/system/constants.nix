@@ -50,13 +50,10 @@
         size = 24;
       };
 
-      # 0.8 is the translucency noctalia hardcodes where it has no setting
-      glass = rec {
+      # the corner radius and translucency of windows, the shell and everything else that can take them
+      glass = {
         radius = 0;
         opacity = 0.8;
-
-        # noctalia, its greeter and luciole multiply their built-in radii, the largest of which is 12, by this
-        radiusScale = radius / 12.0;
       };
 
       # rosé pine main as rrggbb, for whatever has no rosé pine port
@@ -78,7 +75,7 @@
         highlightHigh = "524f67";
       };
 
-      # what each colour means, as noctalia's builtin rosé pine scheme assigns them
+      # what each colour means, for the shell's theme and whatever is coloured by hand
       roles = {
         primary = "rose";
         secondary = "foam";

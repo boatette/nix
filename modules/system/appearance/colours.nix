@@ -19,19 +19,9 @@ let
 in
 {
   flake.lib.colours = {
-    inherit alphaHex;
-
     hex = name: "#${raw name}";
 
     alpha = name: opacity: "#${raw name}${alphaHex opacity}";
-
-    # a laid over b at opacity t, truncated as noctalia blends its containers
-    mix =
-      a: b: t:
-      "#"
-      + lib.concatStrings (
-        lib.zipListsWith (x: y: byte (builtins.floor (x * t + y * (1 - t)))) (channels a) (channels b)
-      );
 
     rgb = name: lib.concatMapStringsSep ", " toString (channels name);
   };
