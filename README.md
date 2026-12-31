@@ -1,6 +1,6 @@
 # NixOS Config
 
-NixOS for one laptop, `aspire`, on [umbriel](https://github.com/noctalia-dev/umbriel) with [noctalia](https://github.com/noctalia-dev/noctalia-shell) as its shell. [CLAUDE.md](CLAUDE.md) explains how the flake is put together, and [AGENTS.md](AGENTS.md) is a short version for local models.
+NixOS for one laptop, `aspire`, on [niri](https://github.com/niri-wm/niri) with [Dux Shell](https://github.com/duxlabs-dev/dux-shell) and the rest of the Dux suite. [CLAUDE.md](CLAUDE.md) explains how the flake is put together, and [AGENTS.md](AGENTS.md) is a short version for local models.
 
 ## Installing
 

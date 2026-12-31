@@ -6,7 +6,7 @@ How this flake works and how changes to it are expected to look. The README cove
 
 A NixOS + home-manager flake for one user (`boatette`) on one machine, `aspire`: a laptop with Intel + NVIDIA under PRIME offload, LUKS + TPM, lanzaboote Secure Boot, and a root that is wiped on every boot. It is installed offline from its own ISO (`nix build .#iso`), which carries the system prebuilt, or from the official NixOS ISO with `nix run github:boatette/nix#install`.
 
-The desktop is [umbriel](https://github.com/noctalia-dev/umbriel), a scrolling Wayland compositor, with [noctalia](https://github.com/noctalia-dev/noctalia-shell) as its shell, bar, lockscreen, launcher and greeter. Everything is themed **Rosé Pine main**.
+The desktop is [niri](https://github.com/niri-wm/niri), a scrolling Wayland compositor, with the [Dux](https://github.com/duxlabs-dev) suite: Dux Shell (`dms`) as its shell, bar, lockscreen and launcher, dux-greeter, and Dux Files, Music, Calendar and Search. Everything is themed **Rosé Pine main**.
 
 ## How the flake is assembled
 
@@ -19,7 +19,7 @@ Every file is a flake-parts module, imported automatically by `import-tree`, and
 | `flake.modules.nvf.nvim`             | the neovim build (see [Neovim](#neovim))                  |
 
 - There are no import lists and no feature names: a file that exists is on. To switch one off, rename it with a leading `_` (`import-tree` skips any path containing `/_`).
-- Any number of files contribute to the same module and their definitions merge. A program that needs both system and user config defines both in its file (`rmpc.nix`, `btop.nix`, `zsh.nix`).
+- Any number of files contribute to the same module and their definitions merge. A program that needs both system and user config defines both in its file (`dux-files.nix`, `btop.nix`, `zsh.nix`).
 - Nix only sees files git tracks, so a new file needs `git add` (or `git add -N`) before it exists to the flake.
 - **`flake.nix` is generated** by flake-file. Never edit it. An input is declared next to the module that uses it, with `flake-file.inputs.<name> = { ... };`, and `nix run .#write-flake` regenerates `flake.nix` from them all.
 - The host is built in `modules/hosts/aspire/configuration.nix`. `modules/users/boatette.nix` declares the account and hands `homeManager.boatette` to home-manager through `home-manager.sharedModules`, so nixd's home-manager completion sees every option.
@@ -62,16 +62,16 @@ assets/                  the wallpaper
 | `keyboard.{layout,options}`                     | XKB, shared by the session and the greeter                                                                       |
 | `fonts.{mono,sans}.{name,size}`                 | JetBrainsMono Nerd Font and Inter                                                                                |
 | `cursor.{name,size}`                            | the Rosé Pine cursor                                                                                             |
-| `glass.{radius,opacity,radiusScale}`            | the corner radius and translucency of everything (0, square, and 0.8), and the radius as a `corner_radius_scale` |
+| `glass.{radius,opacity}`                        | the corner radius and translucency of everything (0, square, and 0.8)                                            |
 | `monitors`                                      | the two outputs, their modes and the arm's layouts (see [Monitors](#monitors))                                   |
 | `palette.<name>`                                | Rosé Pine main as `rrggbb` without `#`, the twelve colours plus `highlightLow`, `highlightMed`, `highlightHigh`  |
 | `roles.<role>`                                  | the palette name each role uses: `primary` rose, `secondary` foam, `tertiary` pine, `warning` gold, `error` love |
 
 Rules:
 
-- `glass` is the only place to change roundness or translucency. umbriel's windows, noctalia's bar, dock, bar capsules and viewport ribbon, and selector read `radius` in pixels. noctalia's built-in radii (panels, cards, buttons, popups, the lockscreen login box), the greeter's and luciole's are fractions of 12, so they follow it through `radiusScale`, their `corner_radius_scale`. Toggles, sliders and dots stay round whatever it is: noctalia draws them at half their height. 0.8 is what noctalia hardcodes for the translucency it doesn't expose; foot, luciole, toothless' speech bubbles, umbriel's unfocused windows and noctalia's surfaces read `opacity`.
-- Terminal programs draw their own box borders and are square through their own settings: nvim's `winborder` (which-key follows it), markview's tables, lazygit's `border`, btop's `rounded_corners`, rmpc's `border_symbols` and zellij's frames, the last two by default. yazi's popups and rmpc's modals are rounded in code.
-- `roles` mirror noctalia's builtin Rosé Pine scheme, so hand-coloured programs agree with the shell. Colour by role where there is one, and by palette name otherwise.
+- `glass` is the only place to change roundness or translucency. niri's windows, dms (its `fixedRadius`) and selector read `radius` in pixels; Dux Files and Calendar take it as a percentage through `duxAppStyle`, and Dux Music and the greeter follow dms. foot, toothless' speech bubbles, niri's unfocused windows, dms' surfaces and the Dux apps read `opacity`.
+- Terminal programs draw their own box borders and are square through their own settings: nvim's `winborder` (which-key follows it), markview's tables, lazygit's `border`, btop's `rounded_corners` and zellij's frames, the last by default. yazi's popups are rounded in code.
+- `roles` are also what dms' theme is generated from (`modules/programs/dux-shell/theme.nix`), so hand-coloured programs agree with the shell. Colour by role where there is one, and by palette name otherwise.
 - Moving to a new NixOS release is `release = "26.11";`, then `nfu`.
 - A new value that several modules need, and that isn't already an option they can read, belongs in constants.
 
@@ -80,10 +80,10 @@ Rules:
 There are only ever two outputs: `eDP-1`, always there, and `HDMI-A-1`, on a swivel arm and plugged in about half the time. They are plain data in `constants.monitors` (`modules/hosts/aspire/monitors.nix`):
 
 - `primary` (`eDP-1`) gets games, the greeter, the lockscreen login box and clock; `arm` is `HDMI-A-1`.
-- `modes.<connector>` is each output's mode string.
-- `layouts.{landscape,portrait}` are the arm's two positions as wlr-randr reports them, with nothing at negative coordinates, where XWayland misplaces clients. umbriel starts in `landscape` (`modules/programs/umbriel/output.nix`), and monitor-autorotate switches between them, writing each through `inputs.self.lib.umbrielLayout pkgs name layout`.
+- `modes.<connector>` is each output's mode string, exact to the millihertz: niri falls back to another mode without an error when the rate doesn't match. `niri msg outputs` lists them.
+- `layouts.{landscape,portrait}` are the arm's two positions, with nothing at negative coordinates, where XWayland misplaces clients. niri starts in `landscape` (`modules/programs/niri/outputs.nix`), and monitor-autorotate switches between them with `niri msg output`, through its `monitor-profile` command.
 
-Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/lockscreen-widgets.nix`, `modules/system/session/greeter.nix`, `modules/programs/gaming/steam.nix` (gamescope's resolution and refresh) and `modules/services/monitor-autorotate.nix`.
+Read by `modules/programs/niri/outputs.nix`, `modules/programs/niri/workspaces.nix`, `modules/programs/dux-shell/lockscreen.nix`, `modules/system/session/greeter.nix`, `modules/programs/gaming/steam.nix` (gamescope's resolution and refresh) and `modules/services/monitor-autorotate.nix`.
 
 ## Other helpers
 
@@ -93,10 +93,10 @@ Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/locksc
 | ----------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `colours.hex name`                                                      | `modules/system/appearance/colours.nix`                 | `"#rrggbb"` of a palette or role name                                                             |
 | `colours.alpha name opacity`                                            | same                                                    | `"#rrggbbaa"`                                                                                     |
-| `colours.mix a b t`                                                     | same                                                    | `a` laid over `b` at opacity `t`, as noctalia blends its containers                               |
-| `colours.rgb name`, `colours.alphaHex opacity`                          | same                                                    | `"r, g, b"`, and an opacity as two hex digits                                                     |
-| `umbrielLayout pkgs name layout`                                        | `modules/programs/umbriel/output.nix`                   | a layout as an umbriel config file, with a vertical strip on a portrait output                    |
-| `rebuild.{os,osDev,dryBuild,update,upgrade,clean,cleanArgs,writeFlake}` | `modules/nix/rebuild.nix`                               | the rebuild, update and clean commands that aliases, noctalia and nvim run                        |
+| `colours.rgb name`                                                      | same                                                    | `"r, g, b"`                                                                                       |
+| `niriWindowRule match props`                                            | `modules/programs/niri/lib.nix`                         | a window rule, as an entry of niri's `settings._children`                                         |
+| `duxAppStyle`                                                           | `modules/programs/dux-shell/lib.nix`                    | the corners, glass and title bars that Dux Files and Calendar don't take from dms                 |
+| `rebuild.{os,osDev,dryBuild,update,upgrade,clean,cleanArgs,writeFlake}` | `modules/nix/rebuild.nix`                               | the rebuild, update and clean commands that aliases, dms and nvim run                             |
 | `mimeHandlers { "<app>.desktop" = [ types ]; }`                         | `modules/system/mime/handlers.nix`                      | default and added mime associations                                                               |
 | `searxngOrigin server`                                                  | `modules/services/searxng.nix`                          | the url SearXNG's clients use (qutebrowser, pi, llama.cpp), from `services.searx.settings.server` |
 | `llm.{port,embedPort,models}`                                           | `modules/services/llama-cpp.nix`, `llama-cpp/embed.nix` | the chat router's port and model presets (read by pi and `ask`), and the embedding server's port  |
@@ -112,11 +112,12 @@ Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/locksc
 - **One concern per file, named after what it configures.** A program is `modules/programs/<name>.nix`. Its facets go in `modules/programs/<name>/`:
   - `theme.nix`: its Rosé Pine port
   - `mime.nix`: its file associations, through `mimeHandlers`
-  - `umbriel.nix`: its window and layer rules
+  - `niri.nix`: its window and layer rules
 
-  So an app's window rules live with the app, not in `modules/programs/umbriel/`. That directory only holds the compositor's own settings and the general rules.
+  So an app's window rules live with the app, not in `modules/programs/niri/`. That directory only holds the compositor's own settings and the general rules.
 
-- **noctalia is one file per TOML section** in `modules/programs/noctalia/`, named after it: `dock.nix` sets `programs.noctalia.settings.dock`, and `plugin-settings.nix` sets `plugin_settings`. umbriel's settings follow the same pattern in `modules/programs/umbriel/`; `modules/programs/umbriel.nix` declares the small `programs.umbriel.settings` option that writes its `config.toml`.
+- **niri is one file per config section** in `modules/programs/niri/`, and **dms one file per area** in `modules/programs/dux-shell/` (`bar.nix`, `dock.nix`, `idle.nix`, ...). `modules/programs/dux-shell.nix` declares the small `programs.dux-shell.{settings,session,pluginSettings}` options they set, one for each of dms' files.
+- **A program that writes its own JSON settings** gets nix's values merged in, through `home.mergedJson."<path>"` (`modules/system/settings/merged-json.nix`), since a link into the store would stop it saving. dms, Dux Files and Dux Calendar work this way.
 - **Set only what differs from the default.** A value equal to upstream's, or one another module already sets, gets removed.
 
 ### Theming
@@ -124,9 +125,9 @@ Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/locksc
 - Rosé Pine **main** only. Not moon, not dawn, and no stylix.
 - Native ports come first: a theme nixpkgs already ships (foot's), the official `rose-pine/*` repos, or ports listed on rosepinetheme.com. A port is a non-flake input named `rose-pine-<app>`, declared in that app's `theme.nix` (or its main file).
 - A port that only restates the palette's hexes is replaced by the palette (starship, fzf).
-- Colour by hand only when no port exists, through `inputs.self.lib.colours` and the roles: umbriel, selector, searxng, the console. Never write a hex value or a blend by hand.
-- noctalia uses its builtin `Rosé Pine` scheme, and its community templates are off.
-- luciole has no port. noctalia renders its palette into luciole's `colors.toml` through a user template (`modules/programs/luciole/theme.nix`), so leave it uncoloured by hand.
+- Colour by hand only when no port exists, through `inputs.self.lib.colours` and the roles: niri, dms, selector, searxng, the console. Never write a hex value by hand.
+- dms' theme is generated from the palette and roles, because the port in its registry has iris as its primary colour. dms can theme other programs too, which is off (`runDmsMatugenTemplates`), or it would write over their ports.
+- The other Dux apps take their colours from dms, through `~/.cache/dms/dms-colors.json`, so leave them uncoloured.
 
 ### Flake inputs
 
@@ -148,7 +149,7 @@ Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/locksc
 - Generate repetition (`lib.genAttrs`, `lib.concatMapAttrs`) rather than writing out near-identical entries.
 - Separate logical groups with a blank line.
 - Put a `/* lua */` annotation before a multi-line Lua string so editors highlight it.
-- Use `lib.mkBefore`/`lib.mkAfter` when list order matters. umbriel applies window rules in order, and the general ones in `modules/programs/umbriel/window-rule.nix` are `mkBefore`.
+- Use `lib.mkBefore`/`lib.mkAfter` when list order matters. niri applies window rules in order, and the general ones in `modules/programs/niri/window-rules.nix` are `mkBefore`.
 
 ### Comments
 
@@ -158,7 +159,7 @@ Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/locksc
 
 ### Spelling
 
-Australian/British English in file names, names and prose (`colourscheme.nix`, "visualiser"). Upstream option and key names keep their own spelling (`colors.nix` sets umbriel's `colors`).
+Australian/British English in file names, names and prose (`colourscheme.nix`, "visualiser"). Upstream option and key names keep their own spelling (`blurBorderColor` in dms' `theme.nix`).
 
 ### Other languages
 
@@ -203,7 +204,7 @@ The git settings below come from `modules/programs/git.nix` and `modules/program
   | `docs`     | the README, this file and `AGENTS.md`                                                       |
   | `revert`   | bringing back something that was removed (`revert: re-add claude-code`)                     |
 
-- The scope is the program or module, lowercase and spelled as its file or directory is named: `noctalia`, `umbriel`, `nvim`, `qutebrowser`, `monitor-autorotate`. Several scopes are separated by `, ` (`refactor(apps, cli-tools): ...`). Leave the scope out for a change across the whole repo (`refactor: consistency pass`).
+- The scope is the program or module, lowercase and spelled as its file or directory is named: `dux-shell`, `niri`, `nvim`, `qutebrowser`, `monitor-autorotate`. Several scopes are separated by `, ` (`refactor(apps, cli-tools): ...`). Leave the scope out for a change across the whole repo (`refactor: consistency pass`).
 
 ### What goes in a commit
 
@@ -326,34 +327,31 @@ Don't switch, test, boot into or update the lock unless asked. Build or evaluate
 
 Things that pass the checks but go wrong on the running system.
 
-### noctalia
+### Dux
 
-- **The state file shadows nix.** noctalia loads `~/.local/state/noctalia/settings.toml` after the generated `~/.config/noctalia/config.toml`. Anything changed in noctalia's settings GUI is written there and quietly overrides nix. To make nix win again:
-  1. rebuild
-  2. stop noctalia
-  3. remove the stale sections, keeping the `config_version` line
-  4. start noctalia
+- **The settings GUIs write to the files nix does.** dms keeps `~/.config/dms/settings.json`, `~/.config/dms/plugin_settings.json` and `~/.local/state/dms/session.json` itself, Dux Files `~/.config/dfiles/ui-settings.json` and Dux Calendar `~/.config/dankcal/ui-settings.json`. home-manager merges nix's values into them on every activation, which is each switch and each boot:
+  - a key nix sets goes back to nix's value then, so a change made in the GUI to one of those doesn't last
+  - a list is replaced whole, not merged
+  - a key that nix stops setting keeps its last value in the file, until it is reset in the GUI or deleted from the file
+- dms also reads `~/.config/dms/config.d/*.json` over its settings. Don't use it: Dux Music, which follows dms' look, only reads `settings.json`, and with a read-only file there dms says that no setting will be saved.
+- dms ignores a setting it doesn't know without a word. The names and defaults are in its source, in `SettingsSpec.js` and `SessionSpec.js` (`quickshell/Common/settings/`) and the `Shared*Spec.js` files they import from `dux-qml-common`.
+- A bar needs its `screenPreferences`, or it shows on no output.
+- Plugins come from `dux-plugin-registry`. One is installed and enabled by having an entry in `programs.dux-shell.pluginSettings` (`modules/programs/dux-shell/plugins.nix`), and its bar widget goes by the same id in `bar.nix`. A launcher plugin answers every search, not only those with its trigger, unless `launcherPluginVisibility` says otherwise.
+- `dms ipc call <target> <function>` does everything a keybind can; `dms ipc list` lists it all. An empty last argument has to be passed as one, which is why some binds in `modules/programs/niri/binds.nix` end in a space.
+- Dux Files stays on its own purple theme if it starts before dms has first written `dms-colors.json`, in a new home for instance. `dfiles restart` fixes it.
+- The greeter copies the shell's settings, theme and wallpaper from the store each time it starts, so it matches after a switch without any syncing. It runs as its own user, so what it shows (the cursor theme, say) has to be in `environment.systemPackages`.
 
-  Editing the file while noctalia runs does nothing: it writes the file back from memory.
+### niri
 
-- **Lockscreen widgets** must be complete per output: placed for a 1920x1080 output, with a login box on every output (disabled on all but the primary). Otherwise noctalia copies the whole section into its state file. When HDMI-A-1 turns portrait, noctalia saves `lockscreen_widgets` into state anyway, and that is unavoidable. Desktop widgets are off.
-- `noctalia config export full` prints the effective config with defaults, which is the fastest way to find a real key name. `noctalia config validate <file>` only warns about unknown keys and still exits 0, so read its output.
-- An idle behaviour named in `idle.nix` replaces the default one rather than merging with it. Give it its full action and timeout.
-- noctalia asks for blur on its own surfaces through `ext-background-effect` (the bar's and dock's `compositor_blur`, on by default), shaped to what it draws, and its request beats umbriel's layer rules. Those rules (`modules/programs/noctalia/umbriel/layer-rule.nix`) only set `blur_optimized = false`. noctalia's shadows stay off (`shadow.alpha = 0`), or the blur turns them into a halo.
-- A change to `glass.radius` alone doesn't reach the greeter: auto-sync only fires on wallpaper, palette and font changes. After switching, run `noctalia msg greeter-sync`; `journalctl --user` then shows `synced shell appearance to greeter`.
-
-### luciole
-
-- **Its settings GUI shadows nix too.** luciole loads `~/.config/luciole/settings.toml` after the generated `config.toml`, so a key changed in Settings overrides nix until it is removed from there. Unlike noctalia, luciole only writes the file when Settings saves, and it reloads valid external changes live, so the stale keys can be deleted while it runs.
-- Keybinds can't be a bare letter: a printable key needs Ctrl or Alt, since typing starts a search. The vim motions in `modules/programs/luciole/keybinds.nix` are on Alt for this reason. An unknown command or a bad chord in `[browser.keybinds]` invalidates the whole file, so `modules/programs/luciole.nix` runs `luciole config validate` at build time.
-
-### umbriel
-
-- The compositor and its portal come from nixpkgs' NixOS module; home-manager only writes `config.toml`.
-- A bare number in a workspace action is a workspace name, not a position. The outputs' workspaces are dynamic and unnamed, so bind them with `--index <n>`; `config validate` doesn't catch it, the action just fails with `unknown workspace`.
-- Window rules apply in order. A program that draws its own translucency (foot, luciole) needs `opacity = 1.0`, or it is faded twice.
-- Apps can ask umbriel for blur themselves through `ext-background-effect`, and the request beats a rule. foot and GTK 4 apps send an empty one (no blur) unless told to blur, so the catch-all window rule sets `blur_client_requests = false` and windows blur by rule only. Layer surfaces aren't covered by it: selector and noctalia shape their own blur.
-- umbriel's `config validate` rejects `duration_ms` on an animation that uses a spring curve.
+- home-manager generates `config.kdl` and runs `niri validate` on it at build time. A rule or anything else that repeats goes in `settings._children`, in order.
+- dms can write niri config of its own to `~/.config/niri/dms/`. Nothing includes it, so its settings for niri's look, outputs and binds have no effect.
+- In a workspace action a number is the position on the focused output, and a string is a name. The five workspaces on `eDP-1` are named `"1"` to `"5"` only so that they stay while empty.
+- A program that draws its own translucency (foot, the Dux apps) needs `opacity = 1.0`, or it is faded twice when unfocused.
+- **Blur is "xray" by default**, showing the wallpaper and none of the windows in between. Whatever sits over windows (floating windows, dms' popups, selector) has `background-effect.xray = false`.
+- Apps can shape their own blur through `ext-background-effect`, and the request beats a rule. foot asks for no blur unless its own `blur` is on (`modules/programs/foot.nix`), and GTK 4 apps ask for none.
+- The wallpaper is dms' `quickshell` layer, placed in niri's backdrop so that the overview has it too. That needs the transparent `layout.background-color`.
+- A change made with `niri msg output` lasts until niri restarts.
+- Nested in another compositor, for testing, niri's `Mod` is Alt, so `Mod+Q` and `Mod+Alt+Q` become the same key. Set `input.mod-key-nested`.
 
 ### System
 
