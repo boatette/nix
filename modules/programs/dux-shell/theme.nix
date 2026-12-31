@@ -64,14 +64,21 @@
         popupTransparency = glass.opacity;
         blurEnabled = true;
 
+        # cards are drawn as outlines, not fills
+        foregroundLayerTransparency = 0;
+        blurLayerOutlineOpacity = 0.6;
+        controlCenterTileColorMode = "primaryContainer";
+
+        density = "compact";
+
         # flat, as the blur shows through a shadow
         m3ElevationEnabled = false;
 
         floatingWindowTitleBars = false;
 
+        # what is open has the focused window's border, a pixel thinner as dms has no width for it
         blurBorderEnabled = true;
-        blurBorderColor = "custom";
-        blurBorderCustomColor = hex "highlightMed";
+        blurBorderColor = "primary";
         blurBorderOpacity = 1.0;
       };
     };

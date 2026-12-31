@@ -6,10 +6,11 @@
         name = "Dock";
 
         iconSize = 40;
+        indicatorStyle = "line";
 
         borderEnabled = true;
         borderColor = "surfaceText";
-        borderOpacity = 0.2;
+        borderOpacity = 0.25;
         borderThickness = 2;
       }
     ];

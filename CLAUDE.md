@@ -126,6 +126,7 @@ Read by `modules/programs/niri/outputs.nix`, `modules/programs/niri/workspaces.n
 - Native ports come first: a theme nixpkgs already ships (foot's), the official `rose-pine/*` repos, or ports listed on rosepinetheme.com. A port is a non-flake input named `rose-pine-<app>`, declared in that app's `theme.nix` (or its main file).
 - A port that only restates the palette's hexes is replaced by the palette (starship, fzf).
 - Colour by hand only when no port exists, through `inputs.self.lib.colours` and the roles: niri, dms, selector, searxng, the console. Never write a hex value by hand.
+- dms is drawn in lines rather than fills. The bar is a full-width strip with only a 2px bottom border, the dock a tile with the same border, and cards are outlines. Rose (`primary`) marks what is focused or open, as on windows.
 - dms' theme is generated from the palette and roles, because the port in its registry has iris as its primary colour. dms can theme other programs too, which is off (`runDmsMatugenTemplates`), or it would write over their ports.
 - The other Dux apps take their colours from dms, through `~/.cache/dms/dms-colors.json`, so leave them uncoloured.
 
@@ -336,7 +337,7 @@ Things that pass the checks but go wrong on the running system.
 - dms also reads `~/.config/dms/config.d/*.json` over its settings. Don't use it: Dux Music, which follows dms' look, only reads `settings.json`, and with a read-only file there dms says that no setting will be saved.
 - dms ignores a setting it doesn't know without a word. The names and defaults are in its source, in `SettingsSpec.js` and `SessionSpec.js` (`quickshell/Common/settings/`) and the `Shared*Spec.js` files they import from `dux-qml-common`.
 - A bar needs its `screenPreferences`, or it shows on no output.
-- Plugins come from `dux-plugin-registry`. One is installed and enabled by having an entry in `programs.dux-shell.pluginSettings` (`modules/programs/dux-shell/plugins.nix`), and its bar widget goes by the same id in `bar.nix`. A launcher plugin answers every search, not only those with its trigger, unless `launcherPluginVisibility` says otherwise.
+- Plugins come from `dux-plugin-registry`. One is installed and enabled by having an entry in `programs.dux-shell.pluginSettings` (`modules/programs/dux-shell/plugins.nix`), and its bar widget goes by the same id in `bar.nix`. Our own (`on-battery/`) also sets its `src`, in `battery.nix`. A launcher plugin answers every search, not only those with its trigger, unless `launcherPluginVisibility` says otherwise.
 - `dms ipc call <target> <function>` does everything a keybind can; `dms ipc list` lists it all. An empty last argument has to be passed as one, which is why some binds in `modules/programs/niri/binds.nix` end in a space.
 - Dux Files stays on its own purple theme if it starts before dms has first written `dms-colors.json`, in a new home for instance. `dfiles restart` fixes it.
 - The greeter copies the shell's settings, theme and wallpaper from the store each time it starts, so it matches after a switch without any syncing. It runs as its own user, so what it shows (the cursor theme, say) has to be in `environment.systemPackages`.

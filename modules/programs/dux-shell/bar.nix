@@ -1,3 +1,7 @@
+{ inputs, ... }:
+let
+  inherit (inputs.self.lib.colours) hex;
+in
 {
   flake.modules.homeManager.boatette.programs.dux-shell.settings.barConfigs = [
     {
@@ -13,17 +17,40 @@
 
       borderEnabled = true;
       borderColor = "surfaceText";
-      borderOpacity = 0.2;
+      borderOpacity = 0.25;
       borderThickness = 2;
 
       noBackground = true;
 
-      leftWidgets = [ "workspaceSwitcher" ];
+      maximizeWidgetIcons = true;
+      maximizeWidgetText = true;
 
+      # past the last widget, whatever their number
+      rightOverflowPosition = 99;
+
+      leftWidgets = [
+        {
+          id = "workspaceSwitcher";
+          workspaceIndicatorStyle = "lines";
+          showWorkspaceIndex = true;
+
+          # the focused one is primary and an urgent one error, by default
+          workspaceOccupiedColorMode = "secondary";
+          workspaceUnfocusedColorMode = "schh";
+
+          # on the output without focus, where only the workspace it shows differs
+          workspaceUnfocusedMonitorSeparateAppearance = true;
+          workspaceUnfocusedMonitorColorMode = "custom";
+          workspaceUnfocusedMonitorFocusedCustomColor = hex "iris";
+          workspaceUnfocusedMonitorOccupiedColorMode = "secondary";
+          workspaceUnfocusedMonitorUnfocusedColorMode = "schh";
+        }
+      ];
+
+      # no weather, as the clock's popout has it
       centerWidgets = [
         "music"
         "clock"
-        "weather"
       ];
 
       rightWidgets = [
@@ -45,17 +72,18 @@
 
         "screenRecorder"
         "privacyIndicator"
-        "systemTray"
         "nixosUpdates"
         "dankscale"
         "controlCenterButton"
-
-        {
-          id = "battery";
-          showBatteryPercentOnlyOnBattery = true;
-        }
-
+        "onBattery"
         "notificationButton"
+
+        # alone in the drawer, so only its arrow is on the bar
+        {
+          id = "systemTray";
+          overflowMode = "always";
+          trayAutoOverflow = false;
+        }
       ];
     }
   ];
