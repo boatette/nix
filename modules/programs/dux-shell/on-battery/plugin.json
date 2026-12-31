@@ -1,0 +1,11 @@
+{
+  "id": "onBattery",
+  "name": "On battery",
+  "description": "The battery, only while the laptop runs on it",
+  "version": "1.0.0",
+  "author": "boatette",
+  "icon": "battery_full",
+  "type": "widget",
+  "capabilities": ["dankbar-widget"],
+  "component": "./OnBattery.qml"
+}
