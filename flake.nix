@@ -78,10 +78,6 @@
       url = "github:aalbegr/qutebrowser-rose-pine";
       flake = false;
     };
-    rose-pine-rmpc = {
-      url = "github:rose-pine/rmpc";
-      flake = false;
-    };
     rose-pine-tm-theme = {
       url = "github:rose-pine/tm-theme";
       flake = false;

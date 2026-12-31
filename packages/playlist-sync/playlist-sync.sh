@@ -20,7 +20,7 @@ tracks() {
     -o -iname '*.opus' -o -iname '*.wav' -o -iname '*.dsf' -o -iname '*.dff' \) |
     LC_ALL=C sort -f |
     while IFS= read -r track; do
-      # relative to the folder above, which is mpd's music directory and the player's root
+      # relative to the folder above, which is ~/Music here and the player's root
       printf '%s\n' "${track#"${root%/*}/"}"
     done
 }
@@ -42,7 +42,7 @@ sync_all() {
       continue
     fi
 
-    # renamed into place, so mpd never reads a half-written list
+    # renamed into place, so nothing reads a half-written list
     mv -f "$tmp" "$list"
     echo "$name.m3u: $(wc -l <"$list") tracks"
   done
