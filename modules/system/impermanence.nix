@@ -143,9 +143,9 @@
                 user = "fwupd-refresh";
                 group = "fwupd-refresh";
               }
-              # what noctalia's greeter sync copies over: wallpaper, colours and monitor layout
+              # the greeter's last user and session
               {
-                directory = "/var/lib/noctalia-greeter";
+                directory = "/var/lib/dms-greeter";
                 user = greeter;
                 group = greeter;
                 mode = "0750";
