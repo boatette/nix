@@ -19,13 +19,18 @@
             });
           })
 
-          # dms only crops a wallpaper around its centre, which on a portrait monitor leaves out the dragon on the right
           (_final: prev: {
             dux-shell = prev.dux-shell.overrideAttrs (old: {
               preBuild = ''
                 chmod -R u+w ../quickshell
+
+                # dms only crops a wallpaper around its centre, which on a portrait monitor leaves out the dragon on the right
                 substituteInPlace ../quickshell/Modules/{WallpaperBackground,BlurredWallpaperLive,Lock/LockScreenBackground}.qml \
                   --replace-fail "fillMode: Theme.getFillMode(" "horizontalAlignment: Image.AlignRight; fillMode: Theme.getFillMode("
+
+                # the control centre's icons were closer together than the bar's widgets
+                substituteInPlace ../quickshell/Modules/DBar/Widgets/ControlCenterButton.qml \
+                  --replace-fail "spacing: Theme.spacingXS" "spacing: root.horizontalPadding * 2 + root.sectionSpacing"
               ''
               + old.preBuild;
             });

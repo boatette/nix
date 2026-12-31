@@ -6,13 +6,48 @@
   };
 
   flake.modules.nixos.aspire =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      registry = inputs.dux-plugin-registry.packages.${pkgs.stdenv.hostPlatform.system};
+    in
     {
       imports = [ inputs.dux-plugin-registry.nixosModules.default ];
 
-      programs.dux-shell.plugins = lib.mapAttrs (_: _: {
-        enable = true;
-      }) config.home-manager.users.${inputs.self.constants.username}.programs.dux-shell.pluginSettings;
+      programs.dux-shell.plugins = lib.mkMerge [
+        (lib.mapAttrs (_: _: {
+          enable = true;
+        }) config.home-manager.users.${inputs.self.constants.username}.programs.dux-shell.pluginSettings)
+
+        # each came with an icon size or padding of its own, unlike dms' widgets
+        (lib.mapAttrs
+          (id: postFixup: {
+            src = lib.mkForce (registry.${id}.overrideAttrs { inherit postFixup; });
+          })
+          {
+            dankscale = ''
+              substituteInPlace $out/Tailscale.qml \
+                --replace-fail "implicitWidth: barIcon.width" "implicitWidth: root.iconSize" \
+                --replace-fail "size: root.iconSizeLarge - 4" "size: root.iconSize - 4"
+            '';
+
+            nixosUpdates = ''
+              substituteInPlace $out/Widget.qml \
+                --replace-fail "layout.implicitWidth + Theme.spacingM" "layout.implicitWidth"
+            '';
+
+            # the audio mode's icon, which a toast names whenever it changes
+            screenRecorder = ''
+              substituteInPlace $out/ScreenRecorder.qml \
+                --replace-fail 'visible: root.recordState === "idle"' "visible: false"
+            '';
+          }
+        )
+      ];
     };
 
   flake.modules.homeManager.boatette =

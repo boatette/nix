@@ -25,6 +25,9 @@ in
       maximizeWidgetIcons = true;
       maximizeWidgetText = true;
 
+      # puts the icons as far apart as the workspaces
+      widgetPadding = 6;
+
       # past the last widget, whatever their number
       rightOverflowPosition = 99;
 
