@@ -10,8 +10,8 @@
       "HDMI-A-1" = "1920x1080@74.973";
     };
 
-    # the arm's two positions as wlr-randr reports them, with nothing at negative coordinates, where
-    # xwayland misplaces clients; umbriel starts in landscape and monitor-autorotate switches
+    # the arm's two positions, transforms named as niri names them, with nothing at negative coordinates, where
+    # xwayland misplaces clients; niri starts in landscape and monitor-autorotate switches
     layouts = {
       landscape = {
         "HDMI-A-1" = {

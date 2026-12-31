@@ -59,7 +59,7 @@
           "322170" = {
             name = "Geometry Dash";
             dllOverrides."xinput1_4" = "n,b";
-            # nested gamescope's frames reach umbriel without damage, so all but the cursor's patch freezes
+            # nested gamescope froze all but the cursor's patch on umbriel, for lack of damage; untried on niri
             wrappers = offload;
           };
         };
