@@ -58,6 +58,26 @@
         "type": "github"
       }
     },
+    "dux-plugin-registry": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798685288,
+        "narHash": "sha256-FmtxegQSdT8rxAdkFipZ4zLLGO2V68rT80SQ6ezYgOs=",
+        "owner": "duxlabs-dev",
+        "repo": "dux-plugin-registry",
+        "rev": "aa94e95ae4472095dd74211c76b2bac066acc5fa",
+        "type": "github"
+      },
+      "original": {
+        "owner": "duxlabs-dev",
+        "repo": "dux-plugin-registry",
+        "type": "github"
+      }
+    },
     "flake-file": {
       "locked": {
         "lastModified": 1798395273,
@@ -301,6 +321,7 @@
       "inputs": {
         "claude-code": "claude-code",
         "disko": "disko",
+        "dux-plugin-registry": "dux-plugin-registry",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts",
         "grok-build-nix": "grok-build-nix",
