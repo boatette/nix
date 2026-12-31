@@ -29,12 +29,6 @@
             src = lib.mkForce (registry.${id}.overrideAttrs { inherit postFixup; });
           })
           {
-            dankscale = ''
-              substituteInPlace $out/Tailscale.qml \
-                --replace-fail "implicitWidth: barIcon.width" "implicitWidth: root.iconSize" \
-                --replace-fail "size: root.iconSizeLarge - 4" "size: root.iconSize - 4"
-            '';
-
             nixosUpdates = ''
               substituteInPlace $out/Widget.qml \
                 --replace-fail "layout.implicitWidth + Theme.spacingM" "layout.implicitWidth"
@@ -62,8 +56,6 @@
       programs.dux-shell.session.showThirdPartyPlugins = true;
 
       programs.dux-shell.pluginSettings = {
-        dankscale.enabled = true;
-
         nixPackageRunner = {
           enabled = true;
           terminal = lib.getExe pkgs.foot;

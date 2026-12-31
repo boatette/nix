@@ -67,8 +67,12 @@ in
         "screenRecorder"
         "privacyIndicator"
         "nixosUpdates"
-        "dankscale"
-        "controlCenterButton"
+
+        {
+          id = "controlCenterButton";
+          showBluetoothIcon = false;
+        }
+
         "onBattery"
         "notificationButton"
       ];
