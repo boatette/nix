@@ -19,6 +19,18 @@
             });
           })
 
+          # dms only crops a wallpaper around its centre, which on a portrait monitor leaves out the dragon on the right
+          (_final: prev: {
+            dux-shell = prev.dux-shell.overrideAttrs (old: {
+              preBuild = ''
+                chmod -R u+w ../quickshell
+                substituteInPlace ../quickshell/Modules/{WallpaperBackground,BlurredWallpaperLive,Lock/LockScreenBackground}.qml \
+                  --replace-fail "fillMode: Theme.getFillMode(" "horizontalAlignment: Image.AlignRight; fillMode: Theme.getFillMode("
+              ''
+              + old.preBuild;
+            });
+          })
+
           # FIX: mcp 2.3.0 stores an issuer with registered clients, which fastmcp 3.4.7's storage test doesn't expect
           (_final: prev: {
             pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
