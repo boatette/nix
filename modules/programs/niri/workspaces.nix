@@ -6,5 +6,5 @@
       _args = [ (toString n) ];
       open-on-output = inputs.self.constants.monitors.primary;
     };
-  }) (lib.range 1 5);
+  }) (lib.range 1 4);
 }
