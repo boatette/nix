@@ -140,6 +140,7 @@
           "Alt+Tab" = "spawn noctalia msg window-switcher";
 
           "Mod+G" = "overview-toggle";
+          "Mod+Alt+G" = "overview-toggle spread";
           "Mod+Slash" = "cheatsheet-toggle";
           "Mod+Shift+Comma" = "config-reload";
 
