@@ -8,6 +8,7 @@
     {
       layout = {
         gaps = 8;
+        always-center-single-column = { };
 
         struts = {
           left = 40;
