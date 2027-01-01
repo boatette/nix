@@ -212,6 +212,9 @@
           "XF86MonBrightnessDown" = locked "spawn noctalia msg brightness-down";
           "Alt+XF86MonBrightnessUp" = locked "spawn noctalia msg brightness-up 1";
           "Alt+XF86MonBrightnessDown" = locked "spawn noctalia msg brightness-down 1";
+          # the laptop switches the touchpad itself, so these only show it
+          "XF86TouchpadOn" = "spawn noctalia msg osd-show pointer 'Touchpad on'";
+          "XF86TouchpadOff" = "spawn noctalia msg osd-show pointer-off 'Touchpad off'";
 
           "Print" = "spawn noctalia msg screenshot-fullscreen";
           "Mod+Shift+S" = "spawn noctalia msg screenshot-region";
