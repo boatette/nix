@@ -411,10 +411,22 @@ local function commit_draft(buf)
     return lines
 end
 
+-- an nvim started by git is already at the top of the work tree, but mini.git's split can be in any nvim
+local function commit_root(buf)
+    local git_dir = vim.fs.dirname(vim.api.nvim_buf_get_name(buf))
+    -- a linked work tree's message is in the main repo, beside a file with the path of its own .git
+    local link = io.open(vim.fs.joinpath(git_dir, "gitdir"))
+    if link then
+        local path = link:read("l")
+        link:close()
+        return vim.fs.dirname(path)
+    end
+    return vim.fs.basename(git_dir) == ".git" and vim.fs.dirname(git_dir) or vim.fn.getcwd()
+end
+
 function M.commit()
     local buf = vim.api.nvim_get_current_buf()
-    -- git starts its editor at the top of the work tree, and COMMIT_EDITMSG can be outside it
-    local root = vim.fn.getcwd()
+    local root = commit_root(buf)
     local stat = git(root, "diff", "--cached", "--no-ext-diff", "--no-color", "--stat")
     if stat.code ~= 0 then
         return notify(vim.trim(stat.stderr), vim.log.levels.ERROR)
