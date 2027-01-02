@@ -25,7 +25,7 @@ in
 
     alpha = name: opacity: "#${raw name}${alphaHex opacity}";
 
-    # a laid over b at opacity t, truncated as noctalia blends its containers
+    # a laid over b at opacity t, truncated as pollen blends its containers
     mix =
       a: b: t:
       "#"

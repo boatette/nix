@@ -3,7 +3,9 @@
   flake.modules.nixos.aspire =
     { pkgs, ... }:
     {
-      environment.systemPackages = [ pkgs.luciole ];
+      environment.systemPackages = [
+        inputs.pollen.packages.${pkgs.stdenv.hostPlatform.system}.luciole
+      ];
     };
 
   flake.modules.homeManager.boatette =
@@ -16,6 +18,7 @@
     let
       toml = pkgs.formats.toml { };
       settings = toml.generate "luciole-config.toml" config.programs.luciole.settings;
+      inherit (inputs.pollen.packages.${pkgs.stdenv.hostPlatform.system}) luciole;
     in
     {
       options.programs.luciole.settings = lib.mkOption {
@@ -27,7 +30,7 @@
       config = {
         # an unknown command or a bad chord invalidates the whole file, so fail the build instead
         xdg.configFile."luciole/config.toml".source = pkgs.runCommand "luciole-config.toml" { } ''
-          ${lib.getExe pkgs.luciole} config validate ${settings}
+          ${lib.getExe luciole} config validate ${settings}
           cp ${settings} $out
         '';
 

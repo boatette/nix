@@ -1,5 +1,17 @@
+{ inputs, ... }:
 {
-  flake.modules.nixos.aspire.programs.umbriel.enable = true;
+  flake.modules.nixos.aspire =
+    { pkgs, ... }:
+    let
+      pollen = inputs.pollen.packages.${pkgs.stdenv.hostPlatform.system};
+    in
+    {
+      programs.umbriel = {
+        enable = true;
+        package = pollen.umbriel;
+        portalPackage = pollen.xdg-desktop-portal-umbriel;
+      };
+    };
 
   flake.modules.homeManager.boatette =
     {

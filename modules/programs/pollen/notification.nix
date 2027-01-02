@@ -6,7 +6,7 @@
       inherit (config.programs.umbriel.settings) layout;
     in
     {
-      programs.noctalia.settings.notification = {
+      programs.pollen.settings.notification = {
         background_opacity = inputs.self.constants.glass.opacity;
         border_width = 2.0;
 

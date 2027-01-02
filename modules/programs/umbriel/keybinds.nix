@@ -4,8 +4,6 @@
     let
       jq = lib.getExe pkgs.jq;
 
-      recorder = "spawn noctalia msg plugin noctalia/screen_recorder:service all";
-
       locked = action: {
         inherit action;
         allow_when_locked = true;
@@ -21,7 +19,7 @@
           fi
         ''}";
 
-      # umbriel has no osd of its own, so the result is read back into noctalia's
+      # umbriel has no osd of its own, so the result is read back into pollen's
       setLayout =
         args:
         let
@@ -40,7 +38,7 @@
             | [${builtins.toJSON icons}[.] // "layout", (.[:1] | ascii_upcase) + .[1:]]
             | @tsv
           ')
-          exec noctalia msg osd-show "$icon" "$name"
+          exec pollen-msg osd-show "$icon" "$name"
         ''}";
 
       arrows = {
@@ -105,23 +103,23 @@
         // keypad {
           KP_Left = {
             on = "KP_4";
-            action = "spawn noctalia msg media previous";
+            action = "spawn pollen-msg media-previous";
           };
           KP_Begin = {
             on = "KP_5";
-            action = "spawn noctalia msg media toggle";
+            action = "spawn pollen-msg media-toggle";
           };
           KP_Right = {
             on = "KP_6";
-            action = "spawn noctalia msg media next";
+            action = "spawn pollen-msg media-next";
           };
           KP_Up = {
             on = "KP_8";
-            action = "spawn noctalia msg volume-up";
+            action = "spawn pollen-msg volume-up";
           };
           KP_Down = {
             on = "KP_2";
-            action = "spawn noctalia msg volume-down";
+            action = "spawn pollen-msg volume-down";
           };
         }
         // {
@@ -131,13 +129,14 @@
           "Mod+Alt+E" = ''spawn foot zsh -ic "y; exec zsh"'';
           "Ctrl+Shift+Escape" = "spawn foot -e btop";
 
-          "Mod+D" = "spawn noctalia msg panel-toggle launcher";
-          "Mod+X" = "spawn noctalia msg panel-toggle session";
-          "Mod+N" = "spawn noctalia msg panel-toggle control-center";
-          "Mod+Alt+C" = "spawn noctalia msg panel-toggle clipboard";
-          "Mod+Comma" = "spawn noctalia msg settings-toggle";
-          "Mod+I" = "spawn noctalia msg power-cycle";
-          "Alt+Tab" = "spawn noctalia msg window-switcher";
+          "Mod+D" = "spawn pollen-msg panel-toggle launcher";
+          "Mod+X" = "spawn pollen-msg panel-toggle session";
+          "Mod+N" = "spawn pollen-msg panel-toggle control-center";
+          "Mod+Alt+C" = "spawn pollen-msg panel-toggle clipboard";
+          "Mod+Comma" = "spawn pollen-msg settings-toggle";
+          "Mod+I" = "spawn pollen-msg power-cycle";
+          "Alt+Tab" = "window-switcher-hold";
+          "Alt+Shift+Tab" = "window-switcher-hold reverse";
 
           "Mod+G" = "overview-toggle";
           "Mod+Alt+G" = "overview-toggle spread";
@@ -205,22 +204,24 @@
           "Mod+Ctrl+WheelLeft" = "column-move-left";
           "Mod+Ctrl+WheelRight" = "column-move-right";
 
-          "XF86AudioRaiseVolume" = locked "spawn noctalia msg volume-up";
-          "XF86AudioLowerVolume" = locked "spawn noctalia msg volume-down";
-          "XF86AudioMute" = locked "spawn noctalia msg volume-mute";
-          "XF86AudioMicMute" = locked "spawn noctalia msg mic-mute";
-          "XF86MonBrightnessUp" = locked "spawn noctalia msg brightness-up";
-          "XF86MonBrightnessDown" = locked "spawn noctalia msg brightness-down";
-          "Alt+XF86MonBrightnessUp" = locked "spawn noctalia msg brightness-up 1";
-          "Alt+XF86MonBrightnessDown" = locked "spawn noctalia msg brightness-down 1";
+          "XF86AudioRaiseVolume" = locked "spawn pollen-msg volume-up";
+          "XF86AudioLowerVolume" = locked "spawn pollen-msg volume-down";
+          "XF86AudioMute" = locked "spawn pollen-msg volume-mute-toggle";
+          "XF86AudioMicMute" = locked "spawn pollen-msg mic-mute-toggle";
+          "XF86MonBrightnessUp" = locked "spawn pollen-msg brightness-up";
+          "XF86MonBrightnessDown" = locked "spawn pollen-msg brightness-down";
+          "Alt+XF86MonBrightnessUp" = locked "spawn pollen-msg brightness-up 1";
+          "Alt+XF86MonBrightnessDown" = locked "spawn pollen-msg brightness-down 1";
           # the laptop switches the touchpad itself, so these only show it
-          "XF86TouchpadOn" = "spawn noctalia msg osd-show pointer 'Touchpad on'";
-          "XF86TouchpadOff" = "spawn noctalia msg osd-show pointer-off 'Touchpad off'";
+          "XF86TouchpadOn" = "spawn pollen-msg osd-show pointer 'Touchpad on'";
+          "XF86TouchpadOff" = "spawn pollen-msg osd-show pointer-off 'Touchpad off'";
 
-          "Print" = "spawn noctalia msg screenshot-fullscreen";
-          "Mod+Shift+S" = "spawn noctalia msg screenshot-region";
-          "Shift+Print" = "${recorder} toggle";
-          "Alt+Z" = "${recorder} start region";
+          "Print" = "spawn pollen-msg screenshot-output";
+          "Mod+Shift+S" = "spawn pollen-msg screenshot-region";
+          "Shift+Print" = "spawn pollen-msg recording-toggle";
+          "Ctrl+Print" = "spawn pollen-msg recording-pause-toggle";
+          "Mod+Print" = "spawn pollen-msg replay-toggle";
+          "Alt+Z" = "spawn pollen-msg replay-save";
         };
     };
 }

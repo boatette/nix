@@ -1,11 +1,8 @@
 {
-  # the recorder behind noctalia's screen_recorder plugin, with the setcap wrapper that records without a prompt
-  flake.modules.nixos.aspire.programs.gpu-screen-recorder.enable = true;
-
-  # picks the area for a region recording
-  flake.modules.homeManager.boatette =
+  # pollen records through the portal, which needs none of the nixos module's setcap wrapper
+  flake.modules.nixos.aspire =
     { pkgs, ... }:
     {
-      home.packages = with pkgs; [ slurp ];
+      environment.systemPackages = [ pkgs.gpu-screen-recorder ];
     };
 }

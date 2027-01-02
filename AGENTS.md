@@ -81,7 +81,7 @@ If a check fails, fix the cause. Don't undo the change to something worse that h
 
 - Message format: `type(scope): summary`, one line, lowercase, no full stop, under 70 characters, no body.
   - Types: `feat` new thing, `fix` broken thing works again, `refactor` change or remove existing config, `perf`, `style` formatting only, `docs`, `revert`.
-  - Scope: the file or directory name of the program (`nvim`, `zsh`, `noctalia`).
+  - Scope: the file or directory name of the program (`nvim`, `zsh`, `pollen`).
 - One logical change per commit.
 
 ## Shell

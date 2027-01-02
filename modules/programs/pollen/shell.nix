@@ -6,31 +6,29 @@
       inherit (inputs.self.lib) rebuild;
     in
     {
-      programs.noctalia.settings.shell = {
-        font_family = fonts.mono.name;
+      programs.pollen.settings.shell = {
+        font.family = fonts.mono.name;
 
         corner_radius_scale = glass.radiusScale;
         popup_shadows = false;
 
-        settings_window_translucent = true;
-
-        polkit_agent = true;
         password_style = "random";
+        settings_always_expanded = true;
 
         launch_apps_as_systemd_services = true;
 
-        screen_time_enabled = true;
-
-        greeter_sync = {
-          auto_sync = true;
-          privilege_command = "pkexec";
+        # the bar and dock
+        material = {
+          background_opacity = glass.opacity;
+          outline_width = 2.0;
+          shadow = false;
         };
 
         launcher = {
+          # typed after a slash
           providers = {
             calculator.prefix = "=";
             emoji.prefix = ":";
-            wallpaper.prefix = "";
             windows.prefix = "@";
           };
 
@@ -39,26 +37,35 @@
 
         panel = {
           list_item_background = true;
-          transparency_mode = "soft";
+          background_opacity = glass.opacity;
           border_width = 2.0;
+          shadow = false;
 
-          control_center_placement = "floating";
-          session_placement = "floating";
-          wallpaper_placement = "floating";
+          clipboard_placement = "attached";
+          launcher_placement = "attached";
 
-          control_center_position = "auto";
+          control_center_position = "top_center";
+          launcher_position = "top_center";
           session_position = "top_center";
           wallpaper_position = "top_center";
+          workspace_layout_position = "top_center";
 
           open_near_click_clipboard = true;
           open_near_click_control_center = true;
+          open_near_click_workspace_layout = true;
+        };
+
+        recording = {
+          directory = "~/Videos/Recordings";
+          filename_pattern = "Recording from %Y-%m-%d %H-%M-%S";
+          replay_filename_pattern = "Replay from %Y-%m-%d %H-%M-%S";
         };
 
         screenshot = {
           directory = "~/Pictures/Screenshots";
           filename_pattern = "Screenshot from %Y-%m-%d %H-%M-%S";
           confirm_region = true;
-          copy_on_close = true;
+          quality = 100;
         };
 
         session = {
@@ -86,10 +93,6 @@
               ((action "shutdown" "s") // { variant = "destructive"; })
             ];
         };
-
-        shadow.alpha = 0.0;
-
-        window_switcher.mru = true;
       };
     };
 }

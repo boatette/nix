@@ -1,6 +1,6 @@
 # NixOS Config
 
-NixOS for one laptop, `aspire`, on [umbriel](https://github.com/noctalia-dev/umbriel) with [noctalia](https://github.com/noctalia-dev/noctalia-shell) as its shell. [CLAUDE.md](CLAUDE.md) explains how the flake is put together, and [AGENTS.md](AGENTS.md) is a short version for local models.
+NixOS for one laptop, `aspire`, on [Pollen](https://github.com/noctalia-dev/pollen), the noctalia team's desktop, with umbriel as its compositor. [CLAUDE.md](CLAUDE.md) explains how the flake is put together, and [AGENTS.md](AGENTS.md) is a short version for local models.
 
 ## Installing
 

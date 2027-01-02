@@ -143,7 +143,7 @@
                 user = "fwupd-refresh";
                 group = "fwupd-refresh";
               }
-              # what noctalia's greeter sync copies over: wallpaper, colours and monitor layout
+              # the greeter's own state, such as the last session picked
               {
                 directory = "/var/lib/noctalia-greeter";
                 user = greeter;

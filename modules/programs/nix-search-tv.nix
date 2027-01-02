@@ -1,5 +1,4 @@
 {
-  # the index behind noctalia's nix search launcher provider
   flake.modules.homeManager.boatette.programs.nix-search-tv = {
     enable = true;
 
