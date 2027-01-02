@@ -359,6 +359,7 @@ Things that pass the checks but go wrong on the running system.
 
 - **Firmware** is only what aspire's drivers load (`modules/hosts/aspire/firmware.nix`): i915/xe, the MediaTek MT7961 wifi and bluetooth, Realtek ethernet and SOF audio. New hardware that needs firmware (a USB wifi adapter, a dock) gets its files added there.
 - **Impermanence:** `/` is a fresh subvolume on every boot. System state that must survive goes in the preserve lists in `modules/system/impermanence.nix`, and previous roots stay in `old_roots` for 30 days. `/home`, `/nix`, `/var/log` and `/persist` are kept. Users are immutable (`passwd` does nothing); passwords are files in `/persist/passwords/<user>`.
+- **`nix` is iets** for evaluating (`packages/nix-iets`, set as `nix.package`); the daemon and the store tools are still nix's. What iets doesn't implement it hands to the real nix, with a `falling back to nix` line on stderr that is no error. `nix flake check` and anything with `--override-input` (`nrsd`, `nrbd`) fall back, so they are no faster. When a result looks wrong, `IETS_NIX_FALLBACK=always nix ...` runs the real nix to compare.
 - Changes to `home.sessionVariables` don't reach a session that is already running.
 - home-manager moves a conflicting file it doesn't manage to `<file>.bak`. If that `.bak` already exists, activation fails.
 - Programs that need the NVIDIA GPU (prismlauncher, the Bedrock launcher, games) get `nvidiaOffloadWrap` or `nvidiaOffloadEnv`. Everything else stays on the Intel GPU.

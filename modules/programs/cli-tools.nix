@@ -29,6 +29,7 @@
           eza
           fd
           gh
+          iets
           jq
           lm_sensors
           microfetch

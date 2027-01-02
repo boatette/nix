@@ -57,6 +57,8 @@ nix fmt
 nix build .#checks.x86_64-linux.{formatting,deadnix,statix} --no-link
 ```
 
+A `falling back to nix` line is not an error: `nix` is iets here, and it hands some commands to the real nix.
+
 Common errors:
 
 - `attribute '<x>' missing`: misspelt, or only defined in a `let` and not exported.
