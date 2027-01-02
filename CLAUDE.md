@@ -69,7 +69,7 @@ assets/                  the wallpaper
 
 Rules:
 
-- `glass` is the only place to change roundness or translucency. umbriel's windows read `radius` in pixels. Pollen's radii (bars, panels, cards, buttons, popups), the greeter's and luciole's are fractions of 12, so they follow it through `radiusScale`, their `corner_radius_scale`; never set a bar's own `radius`, which is scaled by it too. Toggles, sliders and dots stay round whatever it is. foot, luciole, toothless' speech bubbles, umbriel's unfocused windows and Pollen's surfaces read `opacity`.
+- `glass` is the only place to change roundness or translucency. umbriel's windows and the cards behind Pollen's desktop widgets read `radius` in pixels. Pollen's radii (bars, panels, cards, buttons, popups), the greeter's and luciole's are fractions of 12, so they follow it through `radiusScale`, their `corner_radius_scale`; never set a bar's own `radius`, which is scaled by it too. Toggles, sliders and dots stay round whatever it is. foot, luciole, toothless' speech bubbles, umbriel's unfocused windows and Pollen's surfaces read `opacity`.
 - Terminal programs draw their own box borders and are square through their own settings: nvim's `winborder` (which-key follows it), markview's tables, lazygit's `border`, btop's `rounded_corners`, rmpc's `border_symbols` and zellij's frames, the last two by default. yazi's popups and rmpc's modals are rounded in code.
 - `roles` mirror Pollen's builtin Rosé Pine scheme, so hand-coloured programs agree with the shell. Colour by role where there is one, and by palette name otherwise.
 - Moving to a new NixOS release is `release = "26.11";`, then `nfu`.
@@ -79,11 +79,11 @@ Rules:
 
 There are only ever two outputs: `eDP-1`, always there, and `HDMI-A-1`, on a swivel arm and plugged in about half the time. They are plain data in `constants.monitors` (`modules/hosts/aspire/monitors.nix`):
 
-- `primary` (`eDP-1`) gets games and the greeter; `arm` is `HDMI-A-1`.
+- `primary` (`eDP-1`) gets games, the greeter and the desktop's icons and widgets; `arm` is `HDMI-A-1`.
 - `modes.<connector>` is each output's mode string.
 - `layouts.{landscape,portrait}` are the arm's two positions as wlr-randr reports them, with nothing at negative coordinates, where XWayland misplaces clients. umbriel starts in `landscape` (`modules/programs/umbriel/output.nix`), and monitor-autorotate switches between them, writing each through `inputs.self.lib.umbrielLayout pkgs name layout`.
 
-Read by `modules/programs/umbriel/output.nix`, `modules/system/session/greeter.nix`, `modules/programs/gaming/steam.nix` (gamescope's resolution and refresh) and `modules/services/monitor-autorotate.nix`.
+Read by `modules/programs/umbriel/output.nix`, `modules/programs/pollen/desktop-icons.nix` and `desktop-widgets.nix`, `modules/system/session/greeter.nix`, `modules/programs/gaming/steam.nix` (gamescope's resolution and refresh) and `modules/services/monitor-autorotate.nix`.
 
 ## Other helpers
 
@@ -329,7 +329,8 @@ Things that pass the checks but go wrong on the running system.
 
 ### Pollen
 
-- **The state files shadow nix.** Pollen's Settings app saves to `~/.local/state/pollen/pollen.toml` (the shell) and `umbriel.toml` (the compositor), and both are read after the generated config. To make nix win again, reset the page in Settings, or remove the key from that file.
+- **The state files shadow nix.** Pollen's Settings app saves to `~/.local/state/pollen/pollen.toml` (the shell) and `umbriel.toml` (the compositor), and both are read after the generated config. To make nix win again, reset the page in Settings, or remove the key from that file. The desktop's Edit Mode saves moved widgets and bars to `pollen.toml` too.
+- The lock screen can't show widgets (noctalia-dev/pollen#6); `desktop-widgets.nix` is only the desktop's, placed by hand around the wallpaper's dragon.
 - `pollen-desktop config export` prints the effective config with defaults, which is the fastest way to find a real key name. `pollen-desktop config validate <file>` only warns about unknown keys, so `modules/programs/pollen.nix` fails the build on any warning.
 - A font, icon theme or GTK theme picked in Settings is also written to dconf for every app. The same key set from nix stays inside Pollen, so the shell's font can differ from GTK's.
 - Defining any bar replaces the whole built-in layout, dock included. The dock is a widget on `bar.bottom`, and its pins are in `widget.nix`.
