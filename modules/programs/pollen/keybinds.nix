@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.boatette.programs.noctalia.settings.keybinds = {
+  flake.modules.homeManager.boatette.programs.pollen.settings.keybinds = {
     up = [
       "Up"
       "Ctrl+k"
@@ -17,12 +17,12 @@
       "Ctrl+l"
     ];
 
-    tab_next = [
-      "Tab"
+    category_next = [
+      "Ctrl+Tab"
       "Ctrl+n"
     ];
-    tab_previous = [
-      "Shift+ISO_Left_Tab"
+    category_previous = [
+      "Ctrl+Shift+ISO_Left_Tab"
       "Ctrl+p"
     ];
   };

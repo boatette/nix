@@ -50,12 +50,11 @@
         size = 24;
       };
 
-      # 0.8 is the translucency noctalia hardcodes where it has no setting
       glass = rec {
         radius = 0;
         opacity = 0.8;
 
-        # noctalia, its greeter and luciole multiply their built-in radii, the largest of which is 12, by this
+        # pollen, luciole and the greeter multiply their built-in radii, the largest of which is 12, by this
         radiusScale = radius / 12.0;
       };
 
@@ -78,7 +77,7 @@
         highlightHigh = "524f67";
       };
 
-      # what each colour means, as noctalia's builtin rosé pine scheme assigns them
+      # what each colour means, as pollen's builtin rosé pine scheme assigns them
       roles = {
         primary = "rose";
         secondary = "foam";

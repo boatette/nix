@@ -1,13 +1,17 @@
 {
   flake.modules.homeManager.boatette.programs.umbriel.settings.window_rule = [
     {
-      match.app_id = "^dev\\.noctalia\\.Noctalia$";
+      match.app_id = "^dev\\.noctalia\\.Pollen\\.Settings$";
       default_floating = true;
       default_floating_size_px = {
         width = 1080;
         height = 920;
       };
-      opacity = 1.0;
+    }
+
+    {
+      match.app_id = "^dev\\.noctalia\\.(Pollen\\.(Calculator|SecretAgent|Welcome)|UmbrielShortcuts)$";
+      default_floating = true;
     }
 
     {

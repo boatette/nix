@@ -27,8 +27,9 @@
     };
 
     tab_bar = {
+      # a thin strip without titles
       height = 8;
-      style = "indicator";
+      title_format = "";
       position = "left";
     };
   };

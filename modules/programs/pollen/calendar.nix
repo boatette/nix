@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.boatette.programs.noctalia.settings.calendar = {
+  flake.modules.homeManager.boatette.programs.pollen.settings.calendar = {
     enabled = true;
 
     account.personal_google = {

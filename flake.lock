@@ -282,6 +282,26 @@
         "type": "github"
       }
     },
+    "pollen": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798850940,
+        "narHash": "sha256-GN+THoACzoIYqJIKwm4COfjwIQiLowNwe24+mSwZbJE=",
+        "owner": "noctalia-dev",
+        "repo": "pollen",
+        "rev": "a297512a589eaf1e9abda3d08169f05881a970f7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "pollen",
+        "type": "github"
+      }
+    },
     "preservation": {
       "locked": {
         "lastModified": 1792953443,
@@ -311,6 +331,7 @@
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs",
         "nvf": "nvf",
+        "pollen": "pollen",
         "preservation": "preservation",
         "rose-pine-btop": "rose-pine-btop",
         "rose-pine-delta": "rose-pine-delta",

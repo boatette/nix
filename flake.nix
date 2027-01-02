@@ -49,6 +49,10 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    pollen = {
+      url = "github:noctalia-dev/pollen";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     preservation.url = "github:nix-community/preservation";
     rose-pine-btop = {
       url = "github:rose-pine/btop";
