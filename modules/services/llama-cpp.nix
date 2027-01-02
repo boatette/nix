@@ -14,10 +14,12 @@ in
         hf-repo = "mradermacher/Qwen3.5-4B-heretic-i1-GGUF:Q4_K_M";
         # the i1 repos carry no projector; the static one's sees pictures, for petal's chat
         mmproj-url = "https://huggingface.co/mradermacher/Qwen3.5-4B-heretic-GGUF/resolve/main/Qwen3.5-4B-heretic.mmproj-Q8_0.gguf";
-        # a q8_0 cache at 64k pushes 8 layers off the card and halves generation; q4_0 keeps 30 of 35 tok/s
+        # a q8_0 cache at 64k pushes 8 layers off the card and halves generation; q4_0 keeps 33 of 35 tok/s
         c = 65536;
         cache-type-k = "q4_0";
         cache-type-v = "q4_0";
+        # 256 leaves the last layer on the cpu, at 29 tok/s; so does any ubatch-size over 256 (2 jan 2027)
+        fit-target = 128;
       };
       # 26b moe with 4b active, experts stream from ram
       "gemma4-26b" = {
@@ -26,6 +28,10 @@ in
         mmproj-url = "https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/resolve/main/mmproj-gemma-4-26B-A4B-it-Q8_0.gguf";
         # 64k costs nothing over 16k; at 100k it recalled 9 of 16 facts with either cache, so no further
         c = 65536;
+        # 10 generate 10% faster than 8 (2 jan 2027)
+        threads = 10;
+        # reads a 5.9k prompt at 384 tok/s against 156 at 256, and generates as fast; 2048 slows it (2 jan 2027)
+        ubatch-size = 1024;
       };
       # 35b moe with 3b active, 13-14 tok/s; its 20b n-gram table stays on the ssd and is read as needed. gsq-rco's
       # 3 bits score 60 on hf's local llm leaderboard, where 2-bit quants get 44-58 and generate no faster (23 dec 2026)
