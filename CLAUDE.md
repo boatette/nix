@@ -6,7 +6,7 @@ How this flake works and how changes to it are expected to look. The README cove
 
 A NixOS + home-manager flake for one user (`boatette`) on one machine, `aspire`: a laptop with Intel + NVIDIA under PRIME offload, LUKS + TPM, lanzaboote Secure Boot, and a root that is wiped on every boot. It is installed offline from its own ISO (`nix build .#iso`), which carries the system prebuilt, or from the official NixOS ISO with `nix run github:boatette/nix#install`.
 
-The desktop is [umbriel](https://github.com/noctalia-dev/umbriel), a scrolling Wayland compositor, with [noctalia](https://github.com/noctalia-dev/noctalia-shell) as its shell, bar, lockscreen, launcher and greeter. Everything is themed **Rosé Pine main**.
+The desktop is [Pollen](https://github.com/noctalia-dev/pollen), one repo and one flake input holding umbriel (the scrolling Wayland compositor and its portal), the shell (bars, launcher, panels, notifications), the lock screen, the settings app, the luciole file manager and a calculator. The login screen is still [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter), from nixpkgs. Everything is themed **Rosé Pine main**.
 
 ## How the flake is assembled
 
@@ -69,9 +69,9 @@ assets/                  the wallpaper
 
 Rules:
 
-- `glass` is the only place to change roundness or translucency. umbriel's windows, noctalia's bar, dock, bar capsules and viewport ribbon, and selector read `radius` in pixels. noctalia's built-in radii (panels, cards, buttons, popups, the lockscreen login box), the greeter's and luciole's are fractions of 12, so they follow it through `radiusScale`, their `corner_radius_scale`. Toggles, sliders and dots stay round whatever it is: noctalia draws them at half their height. 0.8 is what noctalia hardcodes for the translucency it doesn't expose; foot, luciole, toothless' speech bubbles, umbriel's unfocused windows and noctalia's surfaces read `opacity`.
+- `glass` is the only place to change roundness or translucency. umbriel's windows and selector read `radius` in pixels. Pollen's radii (bars, panels, cards, buttons, popups), the greeter's and luciole's are fractions of 12, so they follow it through `radiusScale`, their `corner_radius_scale`; never set a bar's own `radius`, which is scaled by it too. Toggles, sliders and dots stay round whatever it is. foot, luciole, toothless' speech bubbles, umbriel's unfocused windows and Pollen's surfaces read `opacity`.
 - Terminal programs draw their own box borders and are square through their own settings: nvim's `winborder` (which-key follows it), markview's tables, lazygit's `border`, btop's `rounded_corners`, rmpc's `border_symbols` and zellij's frames, the last two by default. yazi's popups and rmpc's modals are rounded in code.
-- `roles` mirror noctalia's builtin Rosé Pine scheme, so hand-coloured programs agree with the shell. Colour by role where there is one, and by palette name otherwise.
+- `roles` mirror Pollen's builtin Rosé Pine scheme, so hand-coloured programs agree with the shell. Colour by role where there is one, and by palette name otherwise.
 - Moving to a new NixOS release is `release = "26.11";`, then `nfu`.
 - A new value that several modules need, and that isn't already an option they can read, belongs in constants.
 
@@ -79,11 +79,11 @@ Rules:
 
 There are only ever two outputs: `eDP-1`, always there, and `HDMI-A-1`, on a swivel arm and plugged in about half the time. They are plain data in `constants.monitors` (`modules/hosts/aspire/monitors.nix`):
 
-- `primary` (`eDP-1`) gets games, the greeter, the lockscreen login box and clock; `arm` is `HDMI-A-1`.
+- `primary` (`eDP-1`) gets games and the greeter; `arm` is `HDMI-A-1`.
 - `modes.<connector>` is each output's mode string.
 - `layouts.{landscape,portrait}` are the arm's two positions as wlr-randr reports them, with nothing at negative coordinates, where XWayland misplaces clients. umbriel starts in `landscape` (`modules/programs/umbriel/output.nix`), and monitor-autorotate switches between them, writing each through `inputs.self.lib.umbrielLayout pkgs name layout`.
 
-Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/lockscreen-widgets.nix`, `modules/system/session/greeter.nix`, `modules/programs/gaming/steam.nix` (gamescope's resolution and refresh) and `modules/services/monitor-autorotate.nix`.
+Read by `modules/programs/umbriel/output.nix`, `modules/system/session/greeter.nix`, `modules/programs/gaming/steam.nix` (gamescope's resolution and refresh) and `modules/services/monitor-autorotate.nix`.
 
 ## Other helpers
 
@@ -93,10 +93,10 @@ Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/locksc
 | ----------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `colours.hex name`                                                      | `modules/system/appearance/colours.nix`                 | `"#rrggbb"` of a palette or role name                                                             |
 | `colours.alpha name opacity`                                            | same                                                    | `"#rrggbbaa"`                                                                                     |
-| `colours.mix a b t`                                                     | same                                                    | `a` laid over `b` at opacity `t`, as noctalia blends its containers                               |
+| `colours.mix a b t`                                                     | same                                                    | `a` laid over `b` at opacity `t`, as pollen blends its containers                                 |
 | `colours.rgb name`, `colours.alphaHex opacity`                          | same                                                    | `"r, g, b"`, and an opacity as two hex digits                                                     |
 | `umbrielLayout pkgs name layout`                                        | `modules/programs/umbriel/output.nix`                   | a layout as an umbriel config file, with a vertical strip on a portrait output                    |
-| `rebuild.{os,osDev,dryBuild,update,upgrade,clean,cleanArgs,writeFlake}` | `modules/nix/rebuild.nix`                               | the rebuild, update and clean commands that aliases, noctalia and nvim run                        |
+| `rebuild.{os,osDev,dryBuild,update,upgrade,clean,cleanArgs,writeFlake}` | `modules/nix/rebuild.nix`                               | the rebuild, update and clean commands that aliases, pollen and nvim run                          |
 | `mimeHandlers { "<app>.desktop" = [ types ]; }`                         | `modules/system/mime/handlers.nix`                      | default and added mime associations                                                               |
 | `searxngOrigin server`                                                  | `modules/services/searxng.nix`                          | the url SearXNG's clients use (qutebrowser, pi, llama.cpp), from `services.searx.settings.server` |
 | `llm.{port,embedPort,models}`                                           | `modules/services/llama-cpp.nix`, `llama-cpp/embed.nix` | the chat router's port and model presets (read by pi and `ask`), and the embedding server's port  |
@@ -116,7 +116,7 @@ Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/locksc
 
   So an app's window rules live with the app, not in `modules/programs/umbriel/`. That directory only holds the compositor's own settings and the general rules.
 
-- **noctalia is one file per TOML section** in `modules/programs/noctalia/`, named after it: `dock.nix` sets `programs.noctalia.settings.dock`, and `plugin-settings.nix` sets `plugin_settings`. umbriel's settings follow the same pattern in `modules/programs/umbriel/`; `modules/programs/umbriel.nix` declares the small `programs.umbriel.settings` option that writes its `config.toml`.
+- **Pollen's shell is one file per TOML section** in `modules/programs/pollen/`, named after it: `bar.nix` sets `programs.pollen.settings.bar`, and `control-center.nix` sets `control_center`. umbriel's settings follow the same pattern in `modules/programs/umbriel/`. Upstream has no modules, so `modules/programs/pollen.nix` and `modules/programs/umbriel.nix` declare the small `programs.{pollen,umbriel}.settings` options that write each `config.toml`.
 - **Set only what differs from the default.** A value equal to upstream's, or one another module already sets, gets removed.
 
 ### Theming
@@ -125,8 +125,9 @@ Read by `modules/programs/umbriel/output.nix`, `modules/programs/noctalia/locksc
 - Native ports come first: a theme nixpkgs already ships (foot's), the official `rose-pine/*` repos, or ports listed on rosepinetheme.com. A port is a non-flake input named `rose-pine-<app>`, declared in that app's `theme.nix` (or its main file).
 - A port that only restates the palette's hexes is replaced by the palette (starship, fzf).
 - Colour by hand only when no port exists, through `inputs.self.lib.colours` and the roles: umbriel, selector, searxng, the console. Never write a hex value or a blend by hand.
-- noctalia uses its builtin `Rosé Pine` scheme, and its community templates are off.
-- luciole has no port. noctalia renders its palette into luciole's `colors.toml` through a user template (`modules/programs/luciole/theme.nix`), so leave it uncoloured by hand.
+- Pollen uses its builtin `Rosé Pine` scheme, and its community templates are off.
+- luciole and the calculator have no port. Pollen renders its palette into their `colors.toml` through its builtin `luciole` and `calculator` templates, so leave them uncoloured by hand.
+- The greeter can't read Pollen's palette, so `modules/system/session/greeter.nix` writes its own from the roles.
 
 ### Flake inputs
 
@@ -203,7 +204,7 @@ The git settings below come from `modules/programs/git.nix` and `modules/program
   | `docs`     | the README, this file and `AGENTS.md`                                                       |
   | `revert`   | bringing back something that was removed (`revert: re-add claude-code`)                     |
 
-- The scope is the program or module, lowercase and spelled as its file or directory is named: `noctalia`, `umbriel`, `nvim`, `qutebrowser`, `monitor-autorotate`. Several scopes are separated by `, ` (`refactor(apps, cli-tools): ...`). Leave the scope out for a change across the whole repo (`refactor: consistency pass`).
+- The scope is the program or module, lowercase and spelled as its file or directory is named: `pollen`, `umbriel`, `nvim`, `qutebrowser`, `monitor-autorotate`. Several scopes are separated by `, ` (`refactor(apps, cli-tools): ...`). Leave the scope out for a change across the whole repo (`refactor: consistency pass`).
 
 ### What goes in a commit
 
@@ -326,33 +327,31 @@ Don't switch, test, boot into or update the lock unless asked. Build or evaluate
 
 Things that pass the checks but go wrong on the running system.
 
-### noctalia
+### Pollen
 
-- **The state file shadows nix.** noctalia loads `~/.local/state/noctalia/settings.toml` after the generated `~/.config/noctalia/config.toml`. Anything changed in noctalia's settings GUI is written there and quietly overrides nix. To make nix win again:
-  1. rebuild
-  2. stop noctalia
-  3. remove the stale sections, keeping the `config_version` line
-  4. start noctalia
-
-  Editing the file while noctalia runs does nothing: it writes the file back from memory.
-
-- **Lockscreen widgets** must be complete per output: placed for a 1920x1080 output, with a login box on every output (disabled on all but the primary). Otherwise noctalia copies the whole section into its state file. When HDMI-A-1 turns portrait, noctalia saves `lockscreen_widgets` into state anyway, and that is unavoidable. Desktop widgets are off.
-- `noctalia config export full` prints the effective config with defaults, which is the fastest way to find a real key name. `noctalia config validate <file>` only warns about unknown keys and still exits 0, so read its output.
-- An idle behaviour named in `idle.nix` replaces the default one rather than merging with it. Give it its full action and timeout.
-- noctalia asks for blur on its own surfaces through `ext-background-effect` (the bar's and dock's `compositor_blur`, on by default), shaped to what it draws, and its request beats umbriel's layer rules. Those rules (`modules/programs/noctalia/umbriel/layer-rule.nix`) only set `blur_optimized = false`. noctalia's shadows stay off (`shadow.alpha = 0`), or the blur turns them into a halo.
-- A change to `glass.radius` alone doesn't reach the greeter: auto-sync only fires on wallpaper, palette and font changes. After switching, run `noctalia msg greeter-sync`; `journalctl --user` then shows `synced shell appearance to greeter`.
+- **The state files shadow nix.** Pollen's Settings app saves to `~/.local/state/pollen/pollen.toml` (the shell) and `umbriel.toml` (the compositor), and both are read after the generated config. To make nix win again, reset the page in Settings, or remove the key from that file.
+- `pollen-desktop config export` prints the effective config with defaults, which is the fastest way to find a real key name. `pollen-desktop config validate <file>` only warns about unknown keys, so `modules/programs/pollen.nix` fails the build on any warning.
+- A font, icon theme or GTK theme picked in Settings is also written to dconf for every app. The same key set from nix stays inside Pollen, so the shell's font can differ from GTK's.
+- Defining any bar replaces the whole built-in layout, dock included. The dock is a widget on `bar.bottom`, and its pins are in `widget.nix`.
+- The outline (`shell.material.outline_width`) is added to a bar's `thickness`, once for each side that isn't on a screen edge.
+- A launcher `prefix` is a trigger word typed after `provider_prefix`: `=` means `/=`.
+- The shell asks for blur on its own surfaces through `ext-background-effect`, shaped to what it draws, and its request beats umbriel's layer rules. Those rules (`modules/programs/pollen/umbriel/layer-rule.nix`) only set `blur_optimized = false`. Shadows stay off, or the blur turns them into a halo.
+- The session runs as `umbriel@pollen.service`, which starts the shell and the polkit agent, so neither has a unit or an autostart here. The greeter also lists a plain Umbriel session, which has no shell.
+- Locking belongs to umbriel (`umbriel msg session-lock`), which starts `pollen-greeter` from `PATH` and unlocks through the `login` PAM service.
+- Screen recording goes through the portal's picker, where a screen, window or region is chosen each time.
+- noctalia's plugins don't load: Pollen has its own plugin API.
 
 ### luciole
 
-- **Its settings GUI shadows nix too.** luciole loads `~/.config/luciole/settings.toml` after the generated `config.toml`, so a key changed in Settings overrides nix until it is removed from there. Unlike noctalia, luciole only writes the file when Settings saves, and it reloads valid external changes live, so the stale keys can be deleted while it runs.
+- **Its settings GUI shadows nix too.** luciole loads `~/.config/luciole/settings.toml` after the generated `config.toml`, so a key changed in Settings overrides nix until it is removed from there. luciole only writes the file when Settings saves, and it reloads valid external changes live, so the stale keys can be deleted while it runs.
 - Keybinds can't be a bare letter: a printable key needs Ctrl or Alt, since typing starts a search. The vim motions in `modules/programs/luciole/keybinds.nix` are on Alt for this reason. An unknown command or a bad chord in `[browser.keybinds]` invalidates the whole file, so `modules/programs/luciole.nix` runs `luciole config validate` at build time.
 
 ### umbriel
 
-- The compositor and its portal come from nixpkgs' NixOS module; home-manager only writes `config.toml`.
+- The compositor and its portal use nixpkgs' NixOS module with Pollen's packages; home-manager only writes `config.toml`. Having one replaces the defaults Pollen's session ships (stacking layout, title bars, the bare Super launcher).
 - A bare number in a workspace action is a workspace name, not a position. The outputs' workspaces are dynamic and unnamed, so bind them with `--index <n>`; `config validate` doesn't catch it, the action just fails with `unknown workspace`.
 - Window rules apply in order. A program that draws its own translucency (foot, luciole) needs `opacity = 1.0`, or it is faded twice.
-- Apps can ask umbriel for blur themselves through `ext-background-effect`, and the request beats a rule. foot and GTK 4 apps send an empty one (no blur) unless told to blur, so the catch-all window rule sets `blur_client_requests = false` and windows blur by rule only. Layer surfaces aren't covered by it: selector and noctalia shape their own blur.
+- Apps can ask umbriel for blur themselves through `ext-background-effect`, and the request beats a rule. foot and GTK 4 apps send an empty one (no blur) unless told to blur, so the catch-all window rule sets `blur_client_requests = false` and windows blur by rule only. Layer surfaces aren't covered by it: selector and Pollen shape their own blur.
 - umbriel's `config validate` rejects `duration_ms` on an animation that uses a spring curve.
 
 ### System
