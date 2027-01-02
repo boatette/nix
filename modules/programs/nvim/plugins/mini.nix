@@ -22,7 +22,6 @@
     {
       vim = {
         mini = {
-          diff.enable = true;
           icons.enable = true;
           splitjoin.enable = true;
 
@@ -144,7 +143,6 @@
 
         keymaps = [
           (mod "n" "gS" "mini.splitjoin" "toggle()" "Split/join")
-          (mod "n" "<leader>gi" "mini.diff" "toggle_overlay()" "Toggle inline diff")
         ];
       };
     };

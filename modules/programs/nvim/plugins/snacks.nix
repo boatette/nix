@@ -55,10 +55,22 @@
             picker = {
               layout = "custom";
 
-              sources.files = {
-                hidden = true;
-                follow = true;
-              };
+              sources = {
+                files = {
+                  hidden = true;
+                  follow = true;
+                };
+
+                # the picker stays open otherwise, where a second enter applies it again
+                git_stash.confirm = [
+                  "git_stash_apply"
+                  "close"
+                ];
+              }
+              # by default enter checks the commit out, or the file as it was in it
+              // lib.genAttrs [ "git_log" "git_log_file" ] (_: {
+                confirm = mkLuaInline ''function(...) require("config.git").show_commit(...) end'';
+              });
 
               layouts.custom.layout = {
                 box = "vertical";
@@ -128,8 +140,10 @@
           (snack "n" "<leader>xo" "picker.lsp_outgoing_calls()" "Outgoing calls")
 
           (snack "n" "<leader>gc" "picker.git_log()" "Git log")
+          (snack "n" "<leader>gf" "picker.git_log_file()" "Git log of this file")
           (snack "n" "<leader>gF" "picker.git_status()" "Git status")
-          (snack "n" "<leader>gb" "git.blame_line()" "Blame line")
+          (snack "n" "<leader>gs" "picker.git_branches()" "Switch branch")
+          (snack "n" "<leader>gS" "picker.git_stash()" "Stashes")
           (snack "n" "<leader>go" "gitbrowse()" "Git browse (open in browser)")
           (snack "n" "<leader>gg" "lazygit()" "Lazygit")
           (snack "n" "<leader>gl" "lazygit.log()" "Lazygit log")
