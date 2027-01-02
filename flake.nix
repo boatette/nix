@@ -90,10 +90,6 @@
       url = "github:rose-pine/zellij";
       flake = false;
     };
-    selector = {
-      url = "github:boatette/selector";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     steam-config-nix = {
       url = "github:different-name/steam-config-nix";
       inputs = {

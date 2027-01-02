@@ -342,7 +342,6 @@
         "rose-pine-tm-theme": "rose-pine-tm-theme",
         "rose-pine-yazi": "rose-pine-yazi",
         "rose-pine-zellij": "rose-pine-zellij",
-        "selector": "selector",
         "steam-config-nix": "steam-config-nix",
         "system24": "system24",
         "toothless": "toothless"
@@ -510,26 +509,6 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "selector": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797420331,
-        "narHash": "sha256-wvDX1Ke78sFDphkKOp5Uj9SiaCZjx6QGsBpEeMzRpNQ=",
-        "owner": "boatette",
-        "repo": "selector",
-        "rev": "fa3aee4367fad9d57a592ff63a98a6b224d0e394",
-        "type": "github"
-      },
-      "original": {
-        "owner": "boatette",
-        "repo": "selector",
         "type": "github"
       }
     },

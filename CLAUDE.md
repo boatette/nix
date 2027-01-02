@@ -69,7 +69,7 @@ assets/                  the wallpaper
 
 Rules:
 
-- `glass` is the only place to change roundness or translucency. umbriel's windows and selector read `radius` in pixels. Pollen's radii (bars, panels, cards, buttons, popups), the greeter's and luciole's are fractions of 12, so they follow it through `radiusScale`, their `corner_radius_scale`; never set a bar's own `radius`, which is scaled by it too. Toggles, sliders and dots stay round whatever it is. foot, luciole, toothless' speech bubbles, umbriel's unfocused windows and Pollen's surfaces read `opacity`.
+- `glass` is the only place to change roundness or translucency. umbriel's windows read `radius` in pixels. Pollen's radii (bars, panels, cards, buttons, popups), the greeter's and luciole's are fractions of 12, so they follow it through `radiusScale`, their `corner_radius_scale`; never set a bar's own `radius`, which is scaled by it too. Toggles, sliders and dots stay round whatever it is. foot, luciole, toothless' speech bubbles, umbriel's unfocused windows and Pollen's surfaces read `opacity`.
 - Terminal programs draw their own box borders and are square through their own settings: nvim's `winborder` (which-key follows it), markview's tables, lazygit's `border`, btop's `rounded_corners`, rmpc's `border_symbols` and zellij's frames, the last two by default. yazi's popups and rmpc's modals are rounded in code.
 - `roles` mirror Pollen's builtin Rosé Pine scheme, so hand-coloured programs agree with the shell. Colour by role where there is one, and by palette name otherwise.
 - Moving to a new NixOS release is `release = "26.11";`, then `nfu`.
@@ -124,7 +124,7 @@ Read by `modules/programs/umbriel/output.nix`, `modules/system/session/greeter.n
 - Rosé Pine **main** only. Not moon, not dawn, and no stylix.
 - Native ports come first: a theme nixpkgs already ships (foot's), the official `rose-pine/*` repos, or ports listed on rosepinetheme.com. A port is a non-flake input named `rose-pine-<app>`, declared in that app's `theme.nix` (or its main file).
 - A port that only restates the palette's hexes is replaced by the palette (starship, fzf).
-- Colour by hand only when no port exists, through `inputs.self.lib.colours` and the roles: umbriel, selector, searxng, the console. Never write a hex value or a blend by hand.
+- Colour by hand only when no port exists, through `inputs.self.lib.colours` and the roles: umbriel, searxng, the console. Never write a hex value or a blend by hand.
 - Pollen uses its builtin `Rosé Pine` scheme, and its community templates are off.
 - luciole and the calculator have no port. Pollen renders its palette into their `colors.toml` through its builtin `luciole` and `calculator` templates, so leave them uncoloured by hand.
 - The greeter can't read Pollen's palette, so `modules/system/session/greeter.nix` writes its own from the roles.
@@ -135,7 +135,7 @@ Read by `modules/programs/umbriel/output.nix`, `modules/system/session/greeter.n
 - Every flake input sets `inputs.nixpkgs.follows = "nixpkgs"`. Compositor, shell and greeter inputs that brought their own nixpkgs once had a different glibc from the system Mesa, and the greeter boot-looped (2026-10-06).
 - Dev-only inputs of inputs are emptied with `follows = ""`, and duplicates follow ours (flake-parts).
 - A repo that isn't a flake (themes) gets `flake = false`.
-- The user's own projects are `github:boatette/<name>` (monitor-autorotate, selector, toothless). `nrsd`/`nrbd` build them from their working trees in `~/Projects`.
+- The user's own projects are `github:boatette/<name>` (monitor-autorotate, toothless). `nrsd`/`nrbd` build them from their working trees in `~/Projects`.
 - After adding, removing or changing an input, run `nix run .#write-flake`. The `check-flake-file` check fails while `flake.nix` differs from what it would generate.
 
 ### Nix style
@@ -351,7 +351,7 @@ Things that pass the checks but go wrong on the running system.
 - The compositor and its portal use nixpkgs' NixOS module with Pollen's packages; home-manager only writes `config.toml`. Having one replaces the defaults Pollen's session ships (stacking layout, title bars, the bare Super launcher).
 - A bare number in a workspace action is a workspace name, not a position. The outputs' workspaces are dynamic and unnamed, so bind them with `--index <n>`; `config validate` doesn't catch it, the action just fails with `unknown workspace`.
 - Window rules apply in order. A program that draws its own translucency (foot, luciole) needs `opacity = 1.0`, or it is faded twice.
-- Apps can ask umbriel for blur themselves through `ext-background-effect`, and the request beats a rule. foot and GTK 4 apps send an empty one (no blur) unless told to blur, so the catch-all window rule sets `blur_client_requests = false` and windows blur by rule only. Layer surfaces aren't covered by it: selector and Pollen shape their own blur.
+- Apps can ask umbriel for blur themselves through `ext-background-effect`, and the request beats a rule. foot and GTK 4 apps send an empty one (no blur) unless told to blur, so the catch-all window rule sets `blur_client_requests = false` and windows blur by rule only. Layer surfaces aren't covered by it: Pollen shapes its own blur.
 - umbriel's `config validate` rejects `duration_ms` on an animation that uses a spring curve.
 
 ### System
