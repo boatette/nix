@@ -1,6 +1,6 @@
 {
   flake.modules.homeManager.boatette.programs.umbriel.settings.layout = {
-    gap = 8;
+    gap = 12;
 
     struts = {
       left = 40;
