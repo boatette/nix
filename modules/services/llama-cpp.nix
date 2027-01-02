@@ -40,6 +40,8 @@ in
         c = 131072;
         cache-type-k = "q4_0";
         cache-type-v = "q4_0";
+        # reads a 5.7k prompt at 180 tok/s against 125 at 256; 1024 and up slow generation (2 jan 2027)
+        ubatch-size = 512;
 
         # qwen's sampling for thinking; the penalty and budget keep a low-bit quant from thinking in circles
         min-p = 0;
@@ -81,6 +83,8 @@ in
         sections = models // {
           # with fit's 1 GB margin and 4 slots, 13 of the 4b's 33 layers spilled to the cpu
           "*" = {
+            # old prompts kept in ram, 8 GB by default, push the weights out to be re-read from the ssd
+            cache-ram = 0;
             cache-type-k = "q8_0";
             cache-type-v = "q8_0";
             fit-target = 256;
@@ -130,8 +134,8 @@ in
         Group = "users";
         # mcp-searxng is node, whose jit needs writable code
         MemoryDenyWriteExecute = lib.mkForce false;
-        # past 12G the service is killed instead of freezing the laptop; no swap to hide in
-        MemoryMax = "12G";
+        # at 12G qwen4 re-reads its weights from the ssd; past 13G the service is killed instead of freezing the laptop; no swap to hide in
+        MemoryMax = "13G";
         MemorySwapMax = 0;
         ProtectHome = lib.mkForce "tmpfs";
         User = username;
