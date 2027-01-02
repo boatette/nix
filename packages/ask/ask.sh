@@ -40,7 +40,7 @@ if [[ -z $question ]]; then
   exit 2
 fi
 
-# qwen's template reads enable_thinking, inkling's reasoning_effort; qwen4's rejects any level but xhigh, high, low and off
+# the qwen templates read enable_thinking; qwen4's also takes an effort, and rejects any but xhigh, high, low and off
 request=$(jq -n --arg model "$model" --arg system "$system" --arg question "$question" --argjson think "$think" '{
   model: $model,
   stream: true,

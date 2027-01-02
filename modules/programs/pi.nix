@@ -41,8 +41,7 @@
                 supportsStore = false;
                 supportsStrictMode = false;
                 supportsUsageInStreaming = true;
-                # inkling's template takes reasoning_effort, qwen's takes enable_thinking
-                supportsReasoningEffort = !qwen;
+                supportsReasoningEffort = false;
               }
               // (
                 if qwen4 then

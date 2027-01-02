@@ -59,15 +59,6 @@ in
         # 13 dec 2026, 25-74% of drafts accepted; checking drafted tokens reads more experts from ram, and the
         # draft's vram pushes layers off the card
       };
-      # 26b looped moe, 5.4b active a token, stronger on paper but 5-6 tok/s here; abliterated, with its mmlu kept
-      "inkling2-mini" = {
-        hf-repo = "mradermacher/Inkling-2-Mini-Uncensored-i1-GGUF:IQ3_M";
-        mmproj-url = "https://huggingface.co/mradermacher/Inkling-2-Mini-Uncensored-GGUF/resolve/main/Inkling-2-Mini-Uncensored.mmproj-Q8_0.gguf";
-        # 64k is as fast as 32k
-        c = 65536;
-        # reads a 5.7k prompt at 145 tok/s against 58 at 256; 2048 reads at 170 but halves generation (28 dec 2026)
-        ubatch-size = 1024;
-      };
     };
   };
 
