@@ -219,6 +219,9 @@
           "Print" = "spawn pollen-msg screenshot-output";
           "Mod+Shift+S" = "spawn pollen-msg screenshot-region";
           "Shift+Print" = "spawn pollen-msg recording-toggle";
+          "Ctrl+Print" = "spawn pollen-msg recording-pause-toggle";
+          "Mod+Print" = "spawn pollen-msg replay-toggle";
+          "Alt+Z" = "spawn pollen-msg replay-save";
         };
     };
 }

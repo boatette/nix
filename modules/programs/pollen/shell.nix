@@ -13,6 +13,7 @@
         popup_shadows = false;
 
         password_style = "random";
+        settings_always_expanded = true;
 
         launch_apps_as_systemd_services = true;
 
@@ -40,21 +41,31 @@
           border_width = 2.0;
           shadow = false;
 
-          control_center_placement = "floating";
-          session_placement = "floating";
-          wallpaper_placement = "floating";
+          clipboard_placement = "attached";
+          launcher_placement = "attached";
 
+          control_center_position = "top_center";
+          launcher_position = "top_center";
           session_position = "top_center";
           wallpaper_position = "top_center";
+          workspace_layout_position = "top_center";
 
           open_near_click_clipboard = true;
           open_near_click_control_center = true;
+          open_near_click_workspace_layout = true;
+        };
+
+        recording = {
+          directory = "~/Videos/Recordings";
+          filename_pattern = "Recording from %Y-%m-%d %H-%M-%S";
+          replay_filename_pattern = "Replay from %Y-%m-%d %H-%M-%S";
         };
 
         screenshot = {
           directory = "~/Pictures/Screenshots";
           filename_pattern = "Screenshot from %Y-%m-%d %H-%M-%S";
           confirm_region = true;
+          quality = 100;
         };
 
         session = {

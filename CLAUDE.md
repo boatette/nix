@@ -338,7 +338,7 @@ Things that pass the checks but go wrong on the running system.
 - The shell asks for blur on its own surfaces through `ext-background-effect`, shaped to what it draws, and its request beats umbriel's layer rules. Those rules (`modules/programs/pollen/umbriel/layer-rule.nix`) only set `blur_optimized = false`. Shadows stay off, or the blur turns them into a halo.
 - The session runs as `umbriel@pollen.service`, which starts the shell and the polkit agent, so neither has a unit or an autostart here. The greeter also lists a plain Umbriel session, which has no shell.
 - Locking belongs to umbriel (`umbriel msg session-lock`), which starts `pollen-greeter` from `PATH` and unlocks through the `login` PAM service.
-- Screen recording goes through the portal's picker, where a screen, window or region is chosen each time.
+- Screen recording and instant replay go through the portal's picker, where a screen, window or region is chosen each time. Replay only buffers once it is started (`Mod+Print`), and only one of the two runs at a time.
 - noctalia's plugins don't load: Pollen has its own plugin API.
 
 ### luciole

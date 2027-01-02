@@ -7,13 +7,11 @@
         glyph_position = "after";
       };
 
-      sysmon =
-        stat:
-        peek
-        // {
-          type = "sysmon";
-          inherit stat;
-        };
+      sysmon = stat: {
+        type = "sysmon";
+        inherit stat;
+        inherit (peek) glyph_position;
+      };
     in
     {
       battery = peek // {
@@ -52,9 +50,12 @@
         hide_when_no_media = true;
       };
 
+      power_profile.scale = 1.15;
+
       privacy.active_color = "error";
 
-      # only on the bar while recording, as its stop button
+      # only on the bar while capturing, as their stop buttons
+      instant_replay.hide_inactive = true;
       screen_recorder.hide_inactive = true;
 
       tray = {

@@ -12,6 +12,7 @@
       "tile:nightlight"
       "tile:power_profile"
       "tile:recorder"
+      "tile:replay"
       "spacer"
       "volume"
       "microphone"

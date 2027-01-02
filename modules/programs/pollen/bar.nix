@@ -25,7 +25,10 @@
 
           layer = "auto";
 
-          start = [ "workspaces" ];
+          start = [
+            "workspaces"
+            "workspace_layout"
+          ];
 
           center = [
             "media"
@@ -34,10 +37,11 @@
           ];
 
           end = [
+            "tray"
             "group:system"
             "screen_recorder"
+            "instant_replay"
             "privacy"
-            "tray"
             "group:connectivity"
             "volume"
             "battery"
@@ -46,8 +50,8 @@
 
           group = [
             (accordion "system" [
-              "cpu"
               "power_profile"
+              "cpu"
               "ram"
               "temp"
             ])
